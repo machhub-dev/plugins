@@ -39,7 +39,7 @@ Where `/_cfg` comes from:
 
 The domain comes the same way: from the runtime ID once deployed, and from the Designer's connection in development (its proxy adds `Domain: domains:<id>` to every request). Point the Designer at another runtime or domain and the same code follows it.
 
-So **the app must not ship its own server**. A custom Express/Next/SvelteKit server doesn't serve `/_cfg` and doesn't proxy `/machhub`. The framework skills (`machhub-nextjs-react`, `machhub-sveltekit-svelte`, `machhub-nuxt-vue`, `machhub-angular`) show the client-only setup for each framework.
+So **a spa must not ship its own server**. A custom Express/Next/SvelteKit server doesn't serve `/_cfg` and doesn't proxy `/machhub`. The framework skills (`machhub-nextjs-react`, `machhub-sveltekit-svelte`, `machhub-nuxt-vue`, `machhub-angular`) show the client-only setup for each framework. An app that needs server-side code is an **ssr** app, and the SDK does not run in its server: see `machhub-ssr-app`.
 
 ---
 

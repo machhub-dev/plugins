@@ -19,7 +19,7 @@ A MACHHUB app is a **client-only SPA**. MACHHUB hosts it and is its backend.
 4. Call `await sdk.Initialize()` with **no arguments**. The same build works in `npm run dev` (through the Designer) and once uploaded (MACHHUB serves the config).
 5. Build to `build/`, upload it with the Designer, and set Application Type = SPA.
 
-There are no environment variables, no app IDs or URLs in code, and no server of your own. See `machhub-sdk-initialization`.
+There are no environment variables, no app IDs or URLs in code, and no server of your own. See `machhub-sdk-initialization`. An app that needs its own Node server is an ssr app: see `machhub-ssr-app`.
 
 ---
 
@@ -288,8 +288,9 @@ by the Designer extension — see [Designer Workspace Layout](#-designer-workspa
 | -------------------------- | ---------------------------------------------------------------------- |
 | `machhub-headless-sdk`     | Running the SDK from a standalone Node script, no browser or UI        |
 | `machhub-runtime-query`    | Answering data questions against the live runtime, read-only           |
+| `machhub-ssr-app`          | Building and deploying an app that runs its own Node server (ssr)      |
 
-**Total: 20 skills**
+**Total: 21 skills**
 
 ---
 
@@ -346,6 +347,7 @@ plugins/
     ├── machhub-databridge-json/    # Data Bridge JSON schema (3 templates)
     ├── machhub-headless-sdk/       # Standalone Node scripts
     ├── machhub-runtime-query/      # Live read-only runtime queries
+    ├── machhub-ssr-app/            # Apps with their own Node server
     ├── machhub-sdk-initialization/ # SDK setup
     ├── machhub-sdk-architecture/   # App structure
     ├── machhub-sdk-collections/    # CRUD, IDs, queries
