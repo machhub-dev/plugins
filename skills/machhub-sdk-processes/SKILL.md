@@ -113,6 +113,18 @@ interface Process {
 
 > **Trigger runtime `data`** — the `data` field is populated at execution time and is never persisted. See each trigger type's section below for its shape.
 
+### Two shapes of the same process
+
+The Designer file (`_processes/*.json`) and the SDK nest each trigger, input and output's fields under `config`, as above. The MACHHUB MCP tools (`machhub_processes_create`, `_update`, `_get`) are **flat**, with no `config`:
+
+```
+triggers: [{ "type": "cron", "cron_expression": "*/5 * * * *" }, { "type": "tag_change", "tag": "plant/line1/state" }]
+inputs:   [{ "name": "temp", "tag": "plant/line1/temp" }, { "name": "rows", "query": "SELECT * FROM readings LIMIT 10;" }]
+outputs:  [{ "tag": "plant/line1/alert", "field": "level", "optional": true }, { "query": "UPDATE ..." }]
+```
+
+An input's or output's `type` is inferred from `tag` or `query`, so leave it out over MCP. Do not paste one shape into the other.
+
 ---
 
 ## Trigger Types
@@ -297,6 +309,8 @@ The SDK is domain-scoped to the domain the process belongs to — it can only ac
 
 > **Python:** The SDK is not available in Python processes. Use configured SQL Inputs/Outputs for data access.
 
+> **`sdk.tag` and app tools:** when a Process runs as a person (an app's AI tool, or `machhub_processes_run`), `sdk.tag` and `sdk.Close` throw. Read with a `tag` input and write with a `tag_write` output instead; the person's rights are checked on both. Cron, interval, tag change, HTTP and startup runs keep `sdk.tag`. `sdk.collection` and `sdk.processes` still work.
+
 ### Python Process
 
 Your code runs inside:
@@ -431,6 +445,8 @@ config.field: "status"             # dot-notation: "result.nested.value" also wo
 ```
 Writes `returnValue.status` to the tag `alerts/room1/status`.
 
+Set `optional: true` (`config.optional` in the nested shape) on an output that only applies on some branches: when the field is missing from the return value, the write is skipped rather than failing the run.
+
 ---
 
 ## SDK Client API (`sdk.processes`)
@@ -538,6 +554,36 @@ import type {
   ProcessValue,      // { value: string }
 } from '@machhub-dev/sdk-ts';
 ```
+
+---
+
+## Frontend SDK Quick Reference (`@machhub-dev/sdk-ts`)
+
+In a browser app, read this instead of `node_modules/@machhub-dev/sdk-ts/dist/*.d.ts`:
+
+```typescript
+import { SDK } from '@machhub-dev/sdk-ts';
+
+const sdk = new SDK();
+await sdk.Initialize();                        // resolves true; urls and app id come from the host
+
+// Live tags (MQTT; + and # wildcards)
+await sdk.tag.subscribe('plant/line1/temp', (value, topic, meta) => { /* meta: quality, device time */ });
+await sdk.tag.publish('plant/line1/setpoint', 72);   // retained by default
+await sdk.tag.unsubscribe('plant/line1/temp');
+
+// Collections: the short name, not collections:<id>
+const rows = await sdk.collection('readings').filter('line', '=', 'L1').sort('created_dt', 'desc').limit(50).getAll();
+const row  = await sdk.collection('readings').getOne(id);           // id: string or RecordID
+await sdk.collection('events').create({ type: 'alert' });
+await sdk.collection('events').update(id, { type: 'ack' });
+await sdk.collection('events').delete(id);
+
+// Processes, by name, as the signed-in user
+const result = await sdk.processes.execute('calculateOEE', { line: 'Line1' });
+```
+
+A relation field can come back as `"table:id"`, `{ Table, ID }` or `{ tb, id }`; `AsRecordIDString(value)` turns any of them into `"table:id"`. Behind a path-hosted app the SDK keeps the page's own port in its URLs.
 
 ---
 
