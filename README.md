@@ -289,8 +289,9 @@ by the Designer extension — see [Designer Workspace Layout](#-designer-workspa
 | `machhub-headless-sdk`     | Running the SDK from a standalone Node script, no browser or UI        |
 | `machhub-runtime-query`    | Answering data questions against the live runtime, read-only           |
 | `machhub-ssr-app`          | Building and deploying an app that runs its own Node server (ssr)      |
+| `machhub-app-mcp`          | An app's AI tools, its MCP address, people's keys and approvals (MACHHUB 2) |
 
-**Total: 21 skills**
+**Total: 23 skills**
 
 ---
 
@@ -348,6 +349,7 @@ plugins/
     ├── machhub-headless-sdk/       # Standalone Node scripts
     ├── machhub-runtime-query/      # Live read-only runtime queries
     ├── machhub-ssr-app/            # Apps with their own Node server
+    ├── machhub-app-mcp/            # An app's AI tools and MCP address
     ├── machhub-sdk-initialization/ # SDK setup
     ├── machhub-sdk-architecture/   # App structure
     ├── machhub-sdk-collections/    # CRUD, IDs, queries
@@ -374,6 +376,7 @@ plugins/
 5. **Users**: `machhub-sdk-authentication`, then `machhub-sdk-authorization`
 6. **Live and history**: `machhub-sdk-realtime`, then `machhub-sdk-advanced`
 7. **Server logic**: `machhub-sdk-processes`
+8. **AI tools**: `machhub-app-mcp`
 
 ---
 

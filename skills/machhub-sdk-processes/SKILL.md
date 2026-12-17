@@ -309,7 +309,7 @@ The SDK is domain-scoped to the domain the process belongs to — it can only ac
 
 > **Python:** The SDK is not available in Python processes. Use configured SQL Inputs/Outputs for data access.
 
-> **`sdk.tag` and app tools:** when a Process runs as a person (an app's AI tool, or `machhub_processes_run`), `sdk.tag` and `sdk.Close` throw. Read with a `tag` input and write with a `tag_write` output instead; the person's rights are checked on both. Cron, interval, tag change, HTTP and startup runs keep `sdk.tag`. `sdk.collection` and `sdk.processes` still work.
+> **`sdk.tag` and app tools:** when a Process runs as a person (an app's AI tool, or `machhub_processes_run`), `sdk.tag` and `sdk.Close` throw. Read with a `tag` input and write with a `tag_write` output instead; the person's rights are checked on both. Cron, interval, tag change, HTTP and startup runs keep `sdk.tag`. `sdk.collection` and `sdk.processes` still work. Making a Process a tool: `machhub-app-mcp`.
 
 ### Python Process
 
