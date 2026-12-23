@@ -205,6 +205,26 @@ trigger does not fire for the value that is already retained when the engine com
 immediately. Give dependent processes different delays if one has to settle before the next
 runs. Only **enabled** processes are re-fired on a worker restart.
 
+### Hardware (MACHHUB 2)
+
+Fires on the box's own I/O. `point` is an address such as `DI0`, `BUTTON`, `AI0` or `SYS.CPU_TEMP`; `edge` is `rising`, `falling`, `both` or `change`. An analog point takes a `threshold` (with `hysteresis`), or a `deadband` with `change`.
+
+```json
+{ "type": "hardware", "config": { "point": "DI0", "edge": "rising", "debounce_ms": 50 } }
+```
+
+`trigger.data` holds `point`, `value`, `previous`, `edge` and `at`.
+
+### Collection Change (MACHHUB 2)
+
+Fires when a record is made or changed. `event` is `create`, `update` or `both`; `fields` limits updates to those fields.
+
+```json
+{ "type": "collection_change", "config": { "collection": "orders", "event": "update", "fields": ["status"] } }
+```
+
+`trigger.data` holds `event`, `record_id`, `record`, `previous` and `changed_fields`. A process that updates the collection it listens to can fire itself: name the `fields` it does not write.
+
 ### Manual Execution
 Processes with **no triggers** configured can still be run on demand:
 - Via the **Run** button in the MACHHUB UI
