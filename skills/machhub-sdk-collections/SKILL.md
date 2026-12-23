@@ -131,6 +131,25 @@ sdk.collection('purchaseOrders')
 
 ---
 
+## Views and record history (MACHHUB 2)
+
+Needs `@machhub-dev/sdk-ts` 2.
+
+```ts
+const orders = sdk.collection('orders');
+const views = await orders.views();                       // saved Table, Form and Gallery views
+const mine = await orders.createView({ kind: 'table', name: 'Open', config });
+await orders.updateView(mine.id, { name: 'Open orders' });
+await orders.deleteView(mine.id);
+
+const page = await orders.history(order.id, { limit: 50 });   // earlier values, newest first
+const older = page.next ? await orders.history(order.id, { before: page.next }) : null;
+```
+
+History is empty unless it is switched on for the collection. Each entry's `values` are the record's values **before** that change.
+
+---
+
 ## Errors
 
 Failed calls throw a `CollectionError` whose message names the operation and collection, plus the HTTP error from the server. Common causes:

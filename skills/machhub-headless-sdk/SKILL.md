@@ -47,6 +47,8 @@ await sdk.collection('items').update(items[0].id, {
   requiresSerialNumber: true,
   updated_dt: new Date().toISOString()
 });
+
+process.exit(0); // the SDK's MQTT connection would keep Node running (SDK 2 also has sdk.Close())
 ```
 
 Run: `node scripts/<task>/run.mjs`
@@ -96,8 +98,9 @@ This is the **headless/Node** counterpart to the in-app (browser) SDK skills. Th
 
 - `machhub-sdk-initialization` - the in-app/browser init path and the singleton `sdk.service.ts`; this skill is the alternative when there is no `window`.
 - `machhub-sdk-collections` - the CRUD / RecordID / query-builder semantics your headless script calls (`getAll`, `update`, `limit/offset`).
-- `machhub-sdk-advanced` - Historian, CSV export, and remote-function calls you can also drive from a headless script.
-- `machhub-sdk-architecture` - the BaseService/singleton patterns used inside the app; headless scripts deliberately bypass these and call `SDK` directly.
+- `machhub-sdk-advanced` - Historian, CSV export and Data Bridge reads you can also drive from a headless script.
+- `machhub-sdk-architecture` - the SDK module and data modules used inside an app; headless scripts skip these and call `SDK` directly.
 - `machhub-sdk-authentication` - how auth normally works in-app; headless relies entirely on the extension proxy injecting the logged-in session.
+- `machhub-sdk-python` - the same job from a Python script.
 - `machhub-runtime-query` - the READ-ONLY sibling: same `:61888` connection, but for answering a data question rather than mutating. Reach for it first when nothing needs writing.
 - `machhub-sdk-processes` - for recurring/scheduled server-side jobs, prefer a MACHHUB **Process** over an ad-hoc headless script; use this skill only for one-off local ops.

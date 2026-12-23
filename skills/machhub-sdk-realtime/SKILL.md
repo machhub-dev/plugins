@@ -22,12 +22,15 @@ The SDK connects to MQTT over WebSocket at `<app origin>/mqtt` during `Initializ
 
 | Call | Notes |
 |---|---|
-| `tag.subscribe(topic, (value, topic) => …)` | `topic` may use `+` (one level) and `#` (the rest). `value` is parsed JSON, or the raw string if it isn't JSON |
+| `tag.subscribe(topic, (value, topic, meta) => …)` | `topic` may use `+` (one level) and `#` (the rest). `value` is parsed JSON, or the raw string if it isn't JSON |
 | `tag.unsubscribe(topic)` | Takes **one topic string** (not an array) and removes that topic's handler |
 | `tag.publish(topic, value, retain = true)` | Objects are sent as JSON. **Retained by default**, so new subscribers get this value immediately. Pass `false` for events that shouldn't stick |
 | `tag.getAllTags()` | `string[]` of known topics |
+| `tag.connected`, `tag.onConnectionChange(up => …)` | SDK 2: whether live data is connected. The second returns a stop function. Grey out live values while it is down |
 
 There is **no** `getValue`, no subscription ID, and no `sdk.tagging(...)`. For the latest *stored* value, use the historian: `sdk.historian.getLastNValues(topic, 1)` (see `machhub-sdk-advanced`). A retained message also arrives right after you subscribe.
+
+`meta` (SDK 2) says how far to trust a value that a device adapter read: `meta.quality` is `'good'`, `'uncertain'` or `'bad'`, and `meta.sourceTime` is the device's own time. Both are absent when unknown, so test `meta?.quality === 'bad'`, not `!== 'good'`.
 
 ---
 
@@ -45,11 +48,12 @@ So a component must not subscribe to the SDK directly if anything else might sub
 
 ```ts
 // src/lib/machhub/tags.ts
+import type { TagMessageMeta } from '@machhub-dev/sdk-ts'; // SDK 2; on SDK 1 leave meta out
 import { getSDK } from './sdk'; // see machhub-sdk-initialization
 
-type Listener = (value: unknown, topic: string) => void;
+type Listener = (value: unknown, topic: string, meta?: TagMessageMeta) => void;
 const listeners = new Map<string, Set<Listener>>();
-const last = new Map<string, unknown>();
+const last = new Map<string, { value: unknown; meta?: TagMessageMeta }>();
 
 /** Subscribe to one exact topic. Returns an unsubscribe function. Safe to call from many components. */
 export async function watchTag(topic: string, fn: Listener): Promise<() => void> {
@@ -58,12 +62,13 @@ export async function watchTag(topic: string, fn: Listener): Promise<() => void>
   if (!set) {
     set = new Set();
     listeners.set(topic, set);
-    sdk.tag.subscribe(topic, (value, t) => {
-      last.set(topic, value);
-      for (const l of listeners.get(topic) ?? []) l(value, t ?? topic);
+    sdk.tag.subscribe(topic, (value, t, meta) => {
+      last.set(topic, { value, meta });
+      for (const l of listeners.get(topic) ?? []) l(value, t ?? topic, meta);
     });
   } else if (last.has(topic)) {
-    fn(last.get(topic), topic); // late joiners get the current value
+    const { value, meta } = last.get(topic)!;
+    fn(value, topic, meta); // late joiners get the current value
   }
   set.add(fn);
 

@@ -26,7 +26,7 @@ So the app never handles the token, never sets cookies, and never needs a server
 | `auth.validateCurrentUser()` | `{ valid }` | **Throws** when no token is stored, so wrap it in try/catch |
 | `auth.validateJWT(token)` | `{ valid }` | Validate an arbitrary token |
 | `auth.getJWTData()` | decoded payload | Local decode only, not a validity check. Throws when no token is stored |
-| `auth.changePassword(oldPassword, newPassword)` | `{ ok, message }` | For the logged-in user |
+| `auth.changePassword(oldPassword, newPassword)` | `{ ok, message }` | For the logged-in user. The SDK stores the new token it answers with |
 
 `User` has `id` (a RecordID), `firstName`, `lastName`, `username`, `email`, `number`, `userImage`, `createdDt`, and `group_ids`.
 
@@ -80,6 +80,28 @@ export const currentUser = () => user;
 **Guarding pages:** before rendering a private page, `await restoreSession()`, and send the user to `/login` if it returns `null`. Do this in the client router: a React `<RequireAuth>`, a SvelteKit universal `+layout.ts` with `ssr = false`, a Nuxt client middleware, or an Angular `CanActivateFn`.
 
 **Expired tokens:** the SDK doesn't refresh tokens. When a call fails with 401, clear state with `logout()` and redirect to the login page.
+
+---
+
+## App users: people who are not MACHHUB users (MACHHUB 2)
+
+A collection with sign-in switched on holds its own users, who sign in with email and password. Needs `@machhub-dev/sdk-ts` 2.
+
+```ts
+const users = sdk.collection('customers').auth;
+
+await users.signUp('ana@example.com', password, { name: 'Ana' });
+const { record, expires } = await users.signIn('ana@example.com', password);
+users.current();                 // { collection, record, expires }, or null
+await users.refresh();           // a fresh token, before `expires`
+await users.changePassword(oldPassword, newPassword);
+await users.signOut();           // signOutEverywhere() ends every device's session
+```
+
+- The SDK holds **one** identity: signing in an app user replaces a MACHHUB login, and the reverse.
+- A failed call throws `CollectionAuthError` with `code` (`invalid_credentials`, `conflict`, `locked`, ...) and `status`.
+- A manager sets someone's password with `users.setPassword(recordId, password)`.
+- App users cannot use `sdk.aiClients` or the app's assistant.
 
 ---
 

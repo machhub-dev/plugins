@@ -7,8 +7,8 @@
 #       # YOUR CODE HERE
 #
 # Copy ONE example body into your process — do not define the function
-# signature yourself. Each example below is a complete standalone function
-# showing what a different process body looks like.
+# signature yourself, and leave out the inputs/trigger lines: the wrapper has
+# them. Each example below is a standalone function so that it can be read alone.
 #
 # inputs               → dict of resolved input values (tag reads, SQL results,
 #                         HTTP body fields for http-triggered processes)
@@ -16,11 +16,12 @@
 #                         trigger['data'] is runtime-only (never persisted) and contains:
 #                           tag_change: topic, payload, retain, content_type, user_properties
 #                           http:       method, headers, query, body
-# context              → full dict (also has: timestamp, domain_id, process_name)
+# context              → full dict (also has: timestamp, domain_id, process_name,
+#                         process_id, execution_id)
+# sdk                  → MACHHUB 2: a ready AsyncSDK. Await its calls (see the last example).
 #
-# IMPORTANT: The new tag value is NOT injected into inputs for tag_change automatically.
-#            Add a tag Input with the same tag path to read it via inputs['name'].
-#            Alternatively, read trigger['data']['payload'] for the raw/decoded value.
+# Tag change: the new value is trigger['data']['payload']. It is not in inputs,
+#             unless you add a tag Input for that tag.
 #
 # Wildcard tag inputs: A tag input with '+' or '#' in the path resolves to a dict
 #   keyed by the matching concrete topic, e.g.:
@@ -32,19 +33,19 @@
 #
 # Return value → processed by your configured Outputs (SQL writes, tag writes).
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 # ---------------------------------------------------------------------------
 # Example 1: Tag threshold alert
 # Trigger: tag_change on "sensors/line1/temperature"
-# Input:   tag input named "temperature" → reads "sensors/line1/temperature"
-#          (the tag_change trigger does NOT inject the new value automatically)
+# Input:   none (the new value is in trigger['data']['payload'])
 # Output:  tag_write → "alerts/line1/temperature_status"
 # ---------------------------------------------------------------------------
 def execute_tag_threshold_alert(context):
+    trigger = context['trigger']
     THRESHOLD = 80
-    new_value = inputs['temperature']   # from tag Input named "temperature"
+    new_value = trigger['data']['payload']   # the value that fired the trigger
 
     status = 'alert' if new_value > THRESHOLD else 'normal'
     print(f"Temperature: {new_value}°C — status: {status}")
@@ -52,7 +53,7 @@ def execute_tag_threshold_alert(context):
     return {
         'status': status,
         'value': new_value,
-        'timestamp': datetime.utcnow().isoformat()
+        'timestamp': datetime.now(timezone.utc).isoformat()
     }
 
 
@@ -61,9 +62,9 @@ def execute_tag_threshold_alert(context):
 # Trigger: cron "0 * * * *"  (every hour)
 # Input:   sql "hourlyReadings" → SELECT * FROM myapp.readings WHERE ...
 # Output:  sql → INSERT INTO myapp.hourly_summary ...
-# Note: 'inputs' is a local var available in the wrapper (same as context['inputs']).
 # ---------------------------------------------------------------------------
 def execute_scheduled_aggregation(context):
+    inputs = context['inputs']
     readings = inputs.get('hourlyReadings', [])
 
     if not readings:
@@ -79,7 +80,7 @@ def execute_scheduled_aggregation(context):
         'average': round(average, 4),
         'min': min(values),
         'max': max(values),
-        'timestamp': datetime.utcnow().isoformat()
+        'timestamp': datetime.now(timezone.utc).isoformat()
     }
 
 
@@ -92,6 +93,7 @@ def execute_scheduled_aggregation(context):
 # Output:  none (result returned directly as HTTP response)
 # ---------------------------------------------------------------------------
 def execute_http_oee(context):
+    inputs = context['inputs']
     line = inputs.get('line')          # from HTTP request body
     shift = inputs.get('shift')        # from HTTP request body
     shift_data = inputs.get('shiftData', [])
@@ -123,6 +125,7 @@ def execute_http_oee(context):
 # Output:  none
 # ---------------------------------------------------------------------------
 def execute_wildcard_tags(context):
+    inputs = context['inputs']
     all_temps = inputs.get('allTemps', {})   # dict: topic → value
 
     if not all_temps:
@@ -146,6 +149,7 @@ def execute_wildcard_tags(context):
 # Output:   none
 # ---------------------------------------------------------------------------
 def execute_tag_change_with_data(context):
+    trigger = context['trigger']
     data = trigger.get('data', {})
     topic = data.get('topic', 'unknown')       # e.g. "production/line1/status"
     new_payload = data.get('payload')          # decoded JSON or raw string
@@ -166,9 +170,28 @@ def execute_tag_change_with_data(context):
 # Output:   sql
 # ---------------------------------------------------------------------------
 def execute_http_with_trigger_data(context):
+    inputs = context['inputs']
+    trigger = context['trigger']
     order_id = inputs.get('orderId')           # from HTTP body (via inputs merge)
     query_params = trigger.get('data', {}).get('query', {})
     debug = query_params.get('debug') == 'true'
 
     print(f"Processing order {order_id}, debug={debug}")
     return {'orderId': order_id, 'processed': True}
+
+
+# ---------------------------------------------------------------------------
+# Example 7: Using the SDK (MACHHUB 2)
+# Trigger:  interval, every 5 minutes
+# Input:    none
+# Output:   none (the SDK does the reading and writing)
+# Note:     with "await" in the body, the wrapper is "async def execute(context)".
+# ---------------------------------------------------------------------------
+async def execute_with_sdk(context):
+    low = await sdk.collection("stock").filter("qty", "<", 10).limit(100).get_all()  # noqa: F821
+
+    for row in low:
+        await sdk.collection("reorders").create({"sku": row["sku"], "qty": 50})  # noqa: F821
+
+    sdk.log.info("reorders made", len(low))  # noqa: F821
+    return {"reorders": len(low)}

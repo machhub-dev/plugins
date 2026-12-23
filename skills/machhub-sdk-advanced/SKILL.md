@@ -1,6 +1,6 @@
 ---
 name: machhub-sdk-advanced
-description: Historian (time-series) reads with the MACHHUB SDK — latest values, time windows, aggregated CSV export — plus read-only Data Bridge queries (`sdk.bridge`) and calling server-side logic via Processes. Use for trends, charts, reports, exports, and reading an external SQL database from an app or process.
+description: Historian (time-series) reads with the MACHHUB SDK — latest values, time windows, aggregated CSV export — plus read-only Data Bridge queries (`sdk.bridge`), calling server-side logic via Processes, and the MACHHUB 2 areas (alarms, Knowledge search, Workspace folders, Explorer, the app's AI chat, server capabilities). Use for trends, charts, reports, exports, alarm lists, searching documents, and reading an external SQL database from an app or process.
 license: MPL-2.0
 metadata:
   related_skills: "machhub-sdk-realtime, machhub-sdk-processes, machhub-databridge-json, machhub-namespace-json"
@@ -51,7 +51,7 @@ const blob = await sdk.historian.getHistoricalDataAsCSV(
   new Date('2026-09-02T00:00:00Z'),
   'Asia/Kuala_Lumpur',          // timezone for the timestamp column (optional)
   '5_minute',                   // bucket: '<n>_second|minute|hour|day' (optional)
-  'mean' as any,                // mean | sum | min | max | median | none (see note)
+  'mean',                       // mean | sum | min | max | median | none (optional)
   { 'PlantA/Line1/Temperature': 'Temp °C' } // column renames (optional)
 );
 saveBlob(new Blob([blob], { type: 'text/csv' }), 'line1-2026-09-01.csv');
@@ -59,7 +59,7 @@ saveBlob(new Blob([blob], { type: 'text/csv' }), 'line1-2026-09-01.csv');
 
 - The topics become columns, with one row per timestamp.
 - The server gzips the stream with `Content-Encoding: gzip`, so in a browser `fetch` has already decompressed it and the Blob is **plain CSV**, even though its type says `application/gzip`. Re-type it as `text/csv` before saving. In Node, the Blob is also already decompressed.
-- **Typing note:** the SDK currently types `aggregation` as an object interface, so pass the string with `as any` until that's fixed in the SDK.
+- On `@machhub-dev/sdk-ts` 1.x, `aggregation` is typed wrongly: write `'mean' as any` there.
 
 ### Raw historian queries: avoid them
 
@@ -100,10 +100,49 @@ const { columns, rows, truncated } = await sdk.bridge('databridges:erp').query<{
 
 ## Server-side logic
 
-The SDK has **no** `sdk.function`, `sdk.flow`, or `sdk.workflow` API. (`sdk.function` exists as a property but is never initialized and always throws.) To run logic on the server, like sending email, calling third-party APIs with secrets, heavy calculations, or scheduled jobs, write a **Process** and call it:
+The SDK has **no** `sdk.function`, `sdk.flow`, or `sdk.workflow` API. To run logic on the server, like sending email, calling third-party APIs with secrets, heavy calculations, or scheduled jobs, write a **Process** and call it:
 
 ```ts
 const result = await sdk.processes.execute('calculate_oee', { line: 'Line1', shift: 'A' });
 ```
 
 Writing processes, their triggers, inputs and outputs, and `sdk.env` / `sdk.log` inside process code are covered in `machhub-sdk-processes`.
+
+---
+
+## MACHHUB 2 areas
+
+These need MACHHUB 2 and `@machhub-dev/sdk-ts` 2. All act as the signed-in person and answer only what they may see.
+
+```ts
+// Alarms: the live list, history, acknowledge and shelve. Rules are set up in MACHHUB.
+const { alarms } = await sdk.alarms.live({ activeOnly: true });
+const stop = sdk.alarms.subscribe((snap) => render(snap.alarms), { intervalMs: 2000 }); // polls; call stop()
+await sdk.alarms.ack('alarm_rules:pump_101_trip', 'Checked on site');
+await sdk.alarms.shelve('alarm_rules:tank_2_low', 60, 'Sensor replacement');           // minutes
+const { items } = await sdk.alarms.occurrences({ openOnly: true, priorities: ['high', 'critical'] });
+
+// Knowledge: passages of records and files, in collections switched on for it
+const { hits } = await sdk.knowledge.search('pump pressure limit', { k: 5 }); // hit.text, .record_id, .page
+
+// Workspace: folders and the items in them
+const tree = await sdk.workspace.tree();
+const tables = await sdk.workspace.items({ type: 'collection', query: 'order', limit: 20 });
+const folder = await sdk.workspace.createFolder({ name: 'Line 1' });
+await sdk.workspace.moveItem(tables[0].id, folder.id);
+const versions = await sdk.workspace.versions(tables[0].id);
+
+// The app's own assistant. A change waits for the person's confirm
+const chat = sdk.chat();
+chat.on('delta', (text) => append(text));
+chat.on('confirm', async (req) => ((await ask(req.text)) ? req.confirm() : req.decline()));
+await chat.ask('What was L3 scrap last shift?');
+
+// What this server can do; false on an older one
+if (await sdk.server.has(name)) { /* … */ }
+```
+
+- Reading alarms needs the `dashboard` feature; acknowledging and shelving need it at `read-write`. Do not build alarm logic on tags when the engine already has the rule.
+- `sdk.workspace.deleteFolder`, `alarms.ack` and `alarms.shelve` change things for everyone: call them from the person's own click.
+- `sdk.explorer` reads and applies the whole folder tree as one document (`machhub-explorer-json`).
+- `sdk.aiClients`, and setting up the assistant that `sdk.chat` talks to: `machhub-app-mcp`.

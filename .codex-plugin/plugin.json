@@ -1,7 +1,7 @@
 {
   "name": "machhub",
   "version": "1.1.1",
-  "description": "Official MACHHUB skills: TypeScript SDK integration (collections, auth, realtime tags, historian, processes, files), Angular/Next.js/Nuxt/SvelteKit guides with templates, Designer workspace JSON (collections, namespaces, permissions, groups, Data Bridge), headless scripts and read-only live runtime queries.",
+  "description": "Official MACHHUB skills: TypeScript and Python SDK integration (collections, auth, realtime tags, historian, processes, files), Angular/Next.js/Nuxt/SvelteKit guides with templates, Designer workspace JSON (collections, namespaces, permissions, groups, Data Bridge), headless scripts and read-only live runtime queries.",
   "author": {
     "name": "Intellogic Technology Sdn Bhd",
     "url": "https://github.com/machhub-dev"
@@ -17,6 +17,7 @@
     "historian",
     "sdk",
     "typescript",
+    "python",
     "angular",
     "nextjs",
     "nuxt",
@@ -26,7 +27,7 @@
   "interface": {
     "displayName": "MACHHUB",
     "shortDescription": "Build MACHHUB apps: SDK, framework templates and workspace JSON",
-    "longDescription": "Official MACHHUB skills. Integrate the MACHHUB TypeScript SDK (collections, authentication, authorization, realtime tags, historian, processes, file fields), follow Angular, Next.js, Nuxt and SvelteKit guides with production-ready templates, author Designer workspace JSON (collections, namespaces, permissions, groups, Data Bridge), run headless Node scripts, and answer questions against the live runtime read-only.",
+    "longDescription": "Official MACHHUB skills. Integrate the MACHHUB TypeScript and Python SDKs (collections, authentication, authorization, realtime tags, historian, processes, file fields), follow Angular, Next.js, Nuxt and SvelteKit guides with production-ready templates, author Designer workspace JSON (collections, namespaces, permissions, groups, Data Bridge), run headless Node scripts, and answer questions against the live runtime read-only.",
     "developerName": "Intellogic Technology Sdn Bhd",
     "category": "Developer Tools",
     "capabilities": ["Read", "Write"],

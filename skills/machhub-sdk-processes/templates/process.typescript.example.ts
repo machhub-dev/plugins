@@ -12,11 +12,11 @@
  *            'trigger' is destructured from 'context' by the wrapper.
  *            trigger.data is runtime-only and contains MQTT packet info (tag_change)
  *            or HTTP request details (http trigger).
- * context  — full context object (also has: timestamp, domain_id, process_name)
+ * context  — full context object (also has: timestamp, domain_id, process_name, process_id, execution_id)
  *
  * Return value → processed by your configured Outputs (SQL writes, tag writes).
  *
- * SDK (TypeScript only):
+ * SDK:
  *   The MACHHUB SDK is auto-injected as the global `sdk`.
  *   No import or initialization needed.
  *   Example: await sdk.collection("data").getAll()
@@ -32,7 +32,7 @@
 interface ProcessContext {
     inputs: Record<string, unknown>;
     trigger: {
-        type: 'cron' | 'interval' | 'tag_change' | 'http' | 'manual';
+        type: 'cron' | 'interval' | 'tag_change' | 'http' | 'manual' | 'startup' | 'hardware' | 'collection_change';
         config: {
             cron_expression?: string;
             interval_value?: number;

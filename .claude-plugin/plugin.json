@@ -2,7 +2,7 @@
   "name": "machhub",
   "displayName": "MACHHUB",
   "version": "1.1.1",
-  "description": "Official MACHHUB skills: TypeScript SDK integration (collections, auth, realtime tags, historian, processes, files), Angular/Next.js/Nuxt/SvelteKit guides with templates, Designer workspace JSON (collections, namespaces, permissions, groups, Data Bridge), headless scripts and read-only live runtime queries.",
+  "description": "Official MACHHUB skills: TypeScript and Python SDK integration (collections, auth, realtime tags, historian, processes, files), Angular/Next.js/Nuxt/SvelteKit guides with templates, Designer workspace JSON (collections, namespaces, permissions, groups, Data Bridge), headless scripts and read-only live runtime queries.",
   "author": {
     "name": "Intellogic Technology Sdn Bhd",
     "url": "https://github.com/machhub-dev"
@@ -18,6 +18,7 @@
     "historian",
     "sdk",
     "typescript",
+    "python",
     "angular",
     "nextjs",
     "nuxt",

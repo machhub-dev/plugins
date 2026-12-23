@@ -63,12 +63,25 @@ async function loadSDK() {
 }
 
 // --- Read-only guard: block data mutations at the harness level ---
+const SERVICE_WRITES = {
+  tag: ['publish'],
+  processes: ['changeTriggers'],
+  workspace: ['createFolder', 'renameFolder', 'updateFolder', 'moveFolder', 'deleteFolder', 'moveItem'],
+  alarms: ['ack', 'shelve', 'unshelve'],
+  explorer: ['apply'],
+  aiClients: ['createKey', 'removeKey', 'approve', 'decline'],
+  auth: ['changePassword', 'createUser', 'updateUser', 'deleteUser', 'resetPassword', 'createGroup',
+    'addUserToGroup', 'addPermissionsToGroup'],
+};
+
 function applyReadOnlyGuards(sdk) {
-  const WRITE = new Set(['create', 'update', 'delete']);
+  // `auth` here is the collection's own app users: signing up, passwords, sessions.
+  const WRITE = new Set(['create', 'update', 'delete', 'createView', 'updateView', 'deleteView']);
   const realCollection = sdk.collection.bind(sdk);
   sdk.collection = (name) =>
     new Proxy(realCollection(name), {
       get(target, prop, recv) {
+        if (prop === 'auth') throw new Error(`Read-only mode: collection('${name}').auth is disabled.`);
         if (WRITE.has(prop)) {
           return () => {
             throw new Error(`Read-only mode: collection('${name}').${String(prop)}() is disabled.`);
@@ -86,8 +99,14 @@ function applyReadOnlyGuards(sdk) {
       },
     });
   // Block the remaining write surfaces; reads + processes.execute stay available.
-  try { sdk.tag.publish = async () => { throw new Error('Read-only mode: tag.publish() is disabled.'); }; } catch { /* not initialized */ }
-  try { sdk.processes.changeTriggers = async () => { throw new Error('Read-only mode: processes.changeTriggers() is disabled.'); }; } catch { /* not initialized */ }
+  for (const [area, methods] of Object.entries(SERVICE_WRITES)) {
+    let service;
+    try { service = sdk[area]; } catch { continue; /* not initialized */ }
+    if (!service) continue; // an SDK without this area
+    for (const method of methods) {
+      service[method] = async () => { throw new Error(`Read-only mode: ${area}.${method}() is disabled.`); };
+    }
+  }
 }
 
 let _sdk = null;

@@ -2,7 +2,7 @@
 
 Official [Agent Skills](https://agentskills.io) for MACHHUB development: SDK usage, framework
 guides, and the Designer workspace JSON formats. The code in each skill is checked against the SDK
-(`@machhub-dev/sdk-ts`) and the MACHHUB API.
+(`@machhub-dev/sdk-ts`), the Python SDK (`machhub-sdk`) and the MACHHUB API.
 
 Works in Claude Code, claude.ai, GitHub Copilot, Cursor, Codex, ChatGPT, Antigravity, Gemini CLI
 and any other host that reads the Agent Skills format. See [Install](#-install).
@@ -243,7 +243,7 @@ a database credential that should not sit in a file the extension pushes on ever
 
 ### Core SDK Skills
 
-Framework-agnostic guides for the MACHHUB TypeScript SDK:
+Framework-agnostic guides for the MACHHUB TypeScript SDK, and one for the Python SDK:
 
 | Skill Name                   | Description                                                                 |
 | ---------------------------- | --------------------------------------------------------------------------- |
@@ -254,8 +254,9 @@ Framework-agnostic guides for the MACHHUB TypeScript SDK:
 | `machhub-sdk-authorization`  | `checkAction`/`checkPermission`, users, groups, permissions                 |
 | `machhub-sdk-realtime`       | Tag subscribe/publish, wildcards, and the fan-out hub                       |
 | `machhub-sdk-file-handling`  | File fields: upload, replace, clear, download as Blob                       |
-| `machhub-sdk-advanced`       | Historian reads and CSV export, Data Bridge queries                         |
+| `machhub-sdk-advanced`       | Historian, CSV export, Data Bridge, alarms, Knowledge and Workspace         |
 | `machhub-sdk-processes`      | Server-side Python/TypeScript processes and their triggers                  |
+| `machhub-sdk-python`         | The Python SDK (`machhub-sdk`): scripts, services and Python Processes      |
 
 ### Framework Skills
 
@@ -291,7 +292,7 @@ by the Designer extension — see [Designer Workspace Layout](#-designer-workspa
 | `machhub-ssr-app`          | Building and deploying an app that runs its own Node server (ssr)      |
 | `machhub-app-mcp`          | An app's AI tools, its MCP address, people's keys and approvals (MACHHUB 2) |
 
-**Total: 23 skills**
+**Total: 24 skills**
 
 ---
 
@@ -356,6 +357,7 @@ plugins/
     ├── machhub-sdk-authentication/ # Login & session
     ├── machhub-sdk-authorization/  # Permission checks & group management
     ├── machhub-sdk-processes/      # Processes & trigger-based execution
+    ├── machhub-sdk-python/         # Python SDK: scripts, services, Python Processes
     ├── machhub-sdk-realtime/       # Live tags
     ├── machhub-sdk-file-handling/  # File fields
     ├── machhub-sdk-advanced/       # Historian & Data Bridge
@@ -375,7 +377,7 @@ plugins/
 4. **Data**: `machhub-sdk-collections`, then `machhub-sdk-file-handling`
 5. **Users**: `machhub-sdk-authentication`, then `machhub-sdk-authorization`
 6. **Live and history**: `machhub-sdk-realtime`, then `machhub-sdk-advanced`
-7. **Server logic**: `machhub-sdk-processes`
+7. **Server logic**: `machhub-sdk-processes`, and `machhub-sdk-python` to write it in Python
 8. **AI tools**: `machhub-app-mcp`
 
 ---

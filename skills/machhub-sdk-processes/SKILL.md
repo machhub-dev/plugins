@@ -1,9 +1,9 @@
 ---
 name: machhub-sdk-processes
-description: "MACHHUB Processes: write, schedule, and execute Python or TypeScript code on the MACHHUB platform. Use when: configuring process triggers (cron, interval, tag_change, HTTP endpoint, manual), defining process inputs (tag reads, SQL queries) and outputs (SQL writes, tag writes), invoking a process from the frontend SDK, managing Python/npm package dependencies, or writing user code inside a Process (execute function context pattern)."
+description: "MACHHUB Processes: write, schedule, and execute Python or TypeScript code on the MACHHUB platform. Use when: configuring process triggers (cron, interval, tag_change, HTTP endpoint, manual), defining process inputs (tag reads, SQL queries) and outputs (SQL writes, tag writes), calling the ready-made `sdk` from process code, invoking a process from the frontend SDK, managing Python/npm package dependencies, or writing user code inside a Process (execute function context pattern)."
 license: MPL-2.0
 metadata:
-  related_skills: "machhub-sdk-initialization, machhub-sdk-realtime, machhub-sdk-collections"
+  related_skills: "machhub-sdk-python, machhub-sdk-initialization, machhub-sdk-realtime, machhub-sdk-collections"
 ---
 
 ## Overview
@@ -48,7 +48,8 @@ Code / JSON with Server**, **Upload to Server**, **Download from Server** or **D
 
 ```typescript
 type ProcessLanguage = 'python' | 'typescript';
-type TriggerType     = 'cron' | 'interval' | 'tag_change' | 'http' | 'manual' | 'startup';
+type TriggerType     = 'cron' | 'interval' | 'tag_change' | 'http' | 'manual' | 'startup'
+                     | 'hardware' | 'collection_change';   // these two need MACHHUB 2
 type InputType       = 'tag' | 'sql';
 type OutputType      = 'sql' | 'tag_write';
 
@@ -232,7 +233,7 @@ async function execute(context: ProcessContext): Promise<any> {
 interface ProcessContext {
   inputs: Record<string, any>;   // resolved input values (tag reads, SQL results, HTTP body fields)
   trigger: {
-    type: string;                // "cron" | "interval" | "tag_change" | "http" | "manual"
+    type: string;                // the trigger type that fired; "manual" for a run by hand or by name
     config: {
       cron_expression?: string;  // set for cron triggers
       interval_value?: number;   // set for interval triggers
@@ -258,11 +259,16 @@ interface ProcessContext {
   timestamp: string;             // ISO 8601 execution timestamp
   domain_id: string;             // domain record ID
   process_name: string;          // process name
+  process_id: string;            // record ID of this process
+  execution_id: string;          // ID of this run
+  // MACHHUB 2
+  identity: Record<string, any> | null;   // who the run acts for, when it acts as a person
+  hardware: object;              // the box's own inputs, outputs, display and serial ports
 }
 ```
 
 > **HTTP body handling:** For HTTP-triggered processes the request body fields are merged into `inputs`, not `trigger`. Access them via `inputs.myField`.  
-> **Tag change value:** The new tag value is NOT automatically injected into the trigger. Add a **tag Input** to read the current value into `inputs.myInputName`.
+> **Tag change value:** the new value is in `trigger.data.payload`. It is not in `inputs`, unless you add a **tag Input** for that tag.
 
 **Example — TypeScript process body:**
 ```typescript
@@ -289,9 +295,16 @@ See full example: [process.typescript.example.ts](./templates/process.typescript
 
 ---
 
-## SDK (TypeScript only)
+## The SDK inside a Process
 
-MACHHUB's TypeScript SDK (`@machhub-dev/sdk-ts`) is automatically initialized and injected as the global `sdk` into every TypeScript process. **No import or initialization is needed** — just use it directly.
+Process code has a ready, signed-in `sdk` for its own Workspace, so **never import, configure or close one**:
+
+| Language | What `sdk` is | Needs |
+|---|---|---|
+| TypeScript | `@machhub-dev/sdk-ts` | MACHHUB 1 or 2 |
+| Python | `AsyncSDK` of `machhub-sdk`: snake_case, and `await` every call that reaches the server | MACHHUB 2 |
+
+**TypeScript:**
 
 ```typescript
 // Read all records from a collection. Use the SHORT collection name; the server adds the domain
@@ -305,17 +318,28 @@ const record = await sdk.collection("events").create({
 });
 ```
 
+**Python** (all of it: `machhub-sdk-python`):
+
+```python
+records = await sdk.collection("readings").limit(100).get_all()
+record = await sdk.collection("events").create({"type": "alert", "value": 95})
+sdk.log.info("made", record["id"])
+```
+
+- `sdk.log.info/debug/warn/error(...)` writes to this process's own **Logs** tab when logging is on for it. `console.log` and `print` go to the log every process of that language in the domain shares.
+- `sdk.env.get("ERP_URL", fallback)` and `sdk.env.require("ERP_KEY")` read the variables set under Processes > Environment.
+
 The SDK is domain-scoped to the domain the process belongs to — it can only access resources within that domain. The collection, tag, historian, and bridge APIs work as in `machhub-sdk-collections`, `machhub-sdk-realtime`, and `machhub-sdk-advanced`. `sdk.auth.login` is not needed; the worker is already authenticated.
 
-> **Python:** The SDK is not available in Python processes. Use configured SQL Inputs/Outputs for data access.
+> **Python on MACHHUB 1:** there is no `sdk` in Python processes. Use tag and SQL Inputs and Outputs.
 
-> **`sdk.tag` and app tools:** when a Process runs as a person (an app's AI tool, or `machhub_processes_run`), `sdk.tag` and `sdk.Close` throw. Read with a `tag` input and write with a `tag_write` output instead; the person's rights are checked on both. Cron, interval, tag change, HTTP and startup runs keep `sdk.tag`. `sdk.collection` and `sdk.processes` still work. Making a Process a tool: `machhub-app-mcp`.
+> **`sdk.tag` and app tools:** when a Process runs as a person (an app's AI tool, or `machhub_processes_run`), `sdk.tag` throws. Read with a `tag` input and write with a `tag_write` output instead; the person's rights are checked on both. Cron, interval, tag change, HTTP and startup runs keep `sdk.tag`. `sdk.collection` and `sdk.processes` still work. Making a Process a tool: `machhub-app-mcp`. `sdk.Close` throws there too, and Python's `sdk.close` in every run.
 
 ### Python Process
 
 Your code runs inside:
 ```python
-def execute(context):
+def execute(context):          # "async def" when your code uses await (MACHHUB 2)
     inputs = context['inputs']
     trigger = context['trigger']
     # YOUR CODE HERE
@@ -326,7 +350,7 @@ def execute(context):
 context = {
     'inputs':       { ... },         # resolved input values (tag reads, SQL results, HTTP body fields)
     'trigger': {
-        'type':   'cron',            # 'cron' | 'interval' | 'tag_change' | 'http' | 'manual' | 'startup'
+        'type':   'cron',            # the trigger type that fired; 'manual' for a run by hand or by name
         'config': {
             'cron_expression': '...', # set for cron; or
             'interval_value':  30,    # set for interval; or
@@ -352,14 +376,20 @@ context = {
     'timestamp':    '2026-04-02T...', # ISO 8601
     'domain_id':    'domains:xxx',
     'process_name': 'myProcess',
+    'process_id':   'processes:xxx',
+    'execution_id': '...',
+    'identity':     None,             # MACHHUB 2: who the run acts for, when it acts as a person
+    'hardware':     ...,              # MACHHUB 2: the box's own inputs, outputs, display and serial ports
 }
 ```
 
 > **HTTP body handling:** For HTTP-triggered processes the request body fields are merged into `inputs`, not `trigger`. Access them via `inputs['myField']`.  
-> **Tag change value:** The new tag value is NOT automatically injected into the trigger. Add a **tag Input** to read the current value into `inputs['myInputName']`.
+> **Tag change value:** the new value is in `trigger['data']['payload']`. It is not in `inputs`, unless you add a **tag Input** for that tag.
 
 **Example — Python process body:**
 ```python
+from datetime import datetime, timezone
+
 # inputs and trigger are local vars available in the wrapper
 sensor_value = inputs['temperature']   # from a tag input named "temperature"
 latest = inputs.get('latestReading')   # from an sql input named "latestReading"
@@ -374,7 +404,7 @@ if is_abnormal:
 return {
     "status": "alert" if is_abnormal else "normal",
     "value": sensor_value,
-    "timestamp": __import__('datetime').datetime.utcnow().isoformat()
+    "timestamp": datetime.now(timezone.utc).isoformat()
 }
 ```
 
@@ -542,7 +572,7 @@ import {
 
 import type {
   ProcessLanguage,   // 'python' | 'typescript'
-  TriggerType,       // 'cron' | 'interval' | 'tag_change' | 'http' | 'manual' | 'startup'
+  TriggerType,       // 'cron' | 'interval' | 'tag_change' | 'http' | ...
   TriggerConfig,     // cron_expression, interval_value/unit, tag, endpoint, startup_delay_seconds
   InputType,         // 'tag' | 'sql'
   InputConfig,       // tag, query
@@ -636,6 +666,8 @@ Add packages as you would `pip install`:
 ```
 Generates `requirements.txt`, runs `pip install`, restarts Python worker.
 
+On MACHHUB 2 `machhub-sdk` is there already. Its version is chosen on the packages page, and a `machhub-sdk` in your own list wins.
+
 ### TypeScript
 Add npm packages:
 ```json
@@ -724,8 +756,8 @@ const workerWs = new WebSocket(
 
 ### Pattern: Alert on Tag Change
 1. Add a **tag_change trigger** on the sensor tag
-2. Add a **tag Input** for the same tag path so the current value lands in `inputs.temperature`
-3. In your code, check `inputs.temperature` (Python: `inputs['temperature']`) against a threshold
+2. Read the new value from `trigger.data.payload` (Python: `trigger['data']['payload']`)
+3. Check it against a threshold
 4. Add a **tag_write output** to publish to an alert tag (monitored by the frontend)
 
 ### Pattern: Custom HTTP API Endpoint

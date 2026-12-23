@@ -93,7 +93,8 @@ Accessing `sdk.auth`, `sdk.tag`, `sdk.historian`, `sdk.processes`, `sdk.collecti
 
 ```ts
 interface SDKConfig {
-  application_id: string;   // the domain ID, e.g. 'my_app'
+  application_id: string;   // the domain (Workspace) ID, e.g. 'my_app'
+  workspace_id?: string;    // SDK 2: the same by its MACHHUB 2 name; application_id wins
   developer_key?: string;   // an API key; sent as X-Machhub-Api-Key and as the MQTT password
   httpUrl?: string;         // base URL; the SDK appends /machhub
   mqttUrl?: string;         // e.g. wss://host/mqtt
@@ -118,6 +119,10 @@ const ok = await sdk.Initialize({
 ```
 
 In Node there is no `localStorage`, so `sdk.auth.login()` keeps its token in memory for the life of the process.
+
+End a Node script with `sdk.Close()` (SDK 2), or `process.exit()`. The open MQTT connection keeps the process running otherwise.
+
+For Python, see `machhub-sdk-python`.
 
 ---
 

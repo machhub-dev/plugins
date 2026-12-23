@@ -18,6 +18,7 @@ An app's **type** decides how MACHHUB runs its build:
 - **Entry file.** It starts the first of `server.js`, `index.js`, `build/index.js`, `app.js`, `main.js` found at the top level of the build. With none of them it quietly serves the files as a static site instead, so the app "starts" and shows a directory or a 404. An upload with no entry for an ssr app is warned about in the upload's answer.
 - **Port.** `PORT` (and `MACHHUB_PORT`) is an internal port, picked from the app's port + 1 upwards, and `HOST` is `127.0.0.1`. Listen on exactly those. The proxy on the app's configured port forwards to it; adapter-node reads `HOST`/`PORT`, Next.js reads `HOSTNAME`/`PORT`.
 - **Reserved paths.** The proxy answers `/machhub*`, `/_cfg`, `/_health`, `/mqtt` and `/nats` itself, so the app's routes never see them. `/_machhub` is answered with 404 from outside: MACHHUB calls the app's tools there (`machhub-app-mcp`). Pick other paths for the app's own API.
+- **Node only.** MACHHUB does not run a Python server (FastAPI, Flask) as an app yet. Run it elsewhere with `machhub-sdk-python`, or use a Python Process.
 - **Dependencies.** MACHHUB merges the build's `package.json` with what the proxy needs (`express`, `ws`, `http-proxy-middleware`) and runs `npm install` on start. Ship `package.json` (and the lockfile); a bundled build such as adapter-node's `build/` still needs its runtime dependencies listed.
 - **Environment.** The server gets these, and no custom variables (there is no setting for them):
 
