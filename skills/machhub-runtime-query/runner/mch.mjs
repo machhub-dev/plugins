@@ -68,6 +68,7 @@ const SERVICE_WRITES = {
   processes: ['changeTriggers'],
   workspace: ['createFolder', 'renameFolder', 'updateFolder', 'moveFolder', 'deleteFolder', 'moveItem'],
   alarms: ['ack', 'shelve', 'unshelve'],
+  notifications: ['send'],
   explorer: ['apply'],
   aiClients: ['createKey', 'removeKey', 'approve', 'decline'],
   auth: ['changePassword', 'createUser', 'updateUser', 'deleteUser', 'resetPassword', 'createGroup',

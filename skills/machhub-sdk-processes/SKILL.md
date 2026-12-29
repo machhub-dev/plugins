@@ -1,6 +1,6 @@
 ---
 name: machhub-sdk-processes
-description: "MACHHUB Processes: write, schedule, and execute Python or TypeScript code on the MACHHUB platform. Use when: configuring process triggers (cron, interval, tag_change, HTTP endpoint, manual), defining process inputs (tag reads, SQL queries) and outputs (SQL writes, tag writes), calling the ready-made `sdk` from process code, invoking a process from the frontend SDK, managing Python/npm package dependencies, or writing user code inside a Process (execute function context pattern)."
+description: "MACHHUB Processes: write, schedule, and execute Python or TypeScript code on the MACHHUB platform. Use when: configuring process triggers (cron, interval, tag_change, HTTP endpoint, manual, startup, hardware, collection_change), defining process inputs (tag reads, SQL queries) and outputs (SQL writes, tag writes, notifications), calling the ready-made `sdk` from process code, invoking a process from the frontend SDK, managing Python/npm package dependencies, or writing user code inside a Process (execute function context pattern)."
 license: MPL-2.0
 metadata:
   related_skills: "machhub-sdk-python, machhub-sdk-initialization, machhub-sdk-realtime, machhub-sdk-collections"
@@ -22,7 +22,7 @@ metadata:
 - Processes are **per-domain** — each domain has isolated Python and TypeScript workers
 - Code is wrapped in an `execute(context)` function — you write the body only
 - Inputs are resolved **before** your code runs (tag values, SQL results injected into `context`, HTTP body in `context.inputs`)
-- Outputs are processed **after** your code returns (SQL writes, tag writes using `{{output.field}}`)
+- Outputs are processed **after** your code returns (SQL writes, tag writes, notifications using `{{output.field}}`)
 - Version-controlled: code changes increment the version and create a new file
 
 ---
@@ -51,7 +51,7 @@ type ProcessLanguage = 'python' | 'typescript';
 type TriggerType     = 'cron' | 'interval' | 'tag_change' | 'http' | 'manual' | 'startup'
                      | 'hardware' | 'collection_change';   // these two need MACHHUB 2
 type InputType       = 'tag' | 'sql';
-type OutputType      = 'sql' | 'tag_write';
+type OutputType      = 'sql' | 'tag_write' | 'notification';   // notification needs MACHHUB 2
 
 interface ProcessTrigger {
   type: TriggerType;
@@ -86,7 +86,15 @@ interface ProcessOutput {
 interface OutputConfig {
   query?: string;                  // for sql: supports {{output.field}} placeholders
   tag?: string;                    // for tag_write: tag path
-  field?: string;                  // for tag_write: dot-notation path in return value e.g. "result.value"
+  field?: string;                  // for tag_write or notification: dot-notation path in return value e.g. "result.value"
+  optional?: boolean;              // for tag_write or notification: skip when field is missing (or false/empty for notification)
+  channel_id?: string;             // for notification: channel record ID or exact name; supports {{output.field}}
+  recipients?: string[];           // for notification: recipient/user/group IDs or raw addresses; supports {{output.field}}
+  subject?: string;                // for notification: optional subject; supports {{output.field}}
+  body?: string;                   // for notification: message body; supports {{output.field}}
+  format?: 'text' | 'markdown' | 'html' | 'json';
+  priority?: 'critical' | 'high' | 'medium' | 'low';
+  async?: boolean;                 // for notification: queue in outbox with retries instead of sending now
 }
 
 interface ProcessKey   { key: string; }
@@ -121,10 +129,14 @@ The Designer file (`_processes/*.json`) and the SDK nest each trigger, input and
 ```
 triggers: [{ "type": "cron", "cron_expression": "*/5 * * * *" }, { "type": "tag_change", "tag": "plant/line1/state" }]
 inputs:   [{ "name": "temp", "tag": "plant/line1/temp" }, { "name": "rows", "query": "SELECT * FROM readings LIMIT 10;" }]
-outputs:  [{ "tag": "plant/line1/alert", "field": "level", "optional": true }, { "query": "UPDATE ..." }]
+outputs:  [
+            { "tag": "plant/line1/alert", "field": "level", "optional": true },
+            { "query": "UPDATE ..." },
+            { "channel_id": "Ops Email", "recipients": ["ops@example.com"], "subject": "Alert", "body": "Temp {{output.temp}}°C", "field": "alert", "optional": true }
+          ]
 ```
 
-An input's or output's `type` is inferred from `tag` or `query`, so leave it out over MCP. Do not paste one shape into the other.
+An input's or output's `type` is inferred from `tag`, `query` or `channel_id`, so leave it out over MCP. Do not paste one shape into the other.
 
 ---
 
@@ -349,11 +361,11 @@ sdk.log.info("made", record["id"])
 - `sdk.log.info/debug/warn/error(...)` writes to this process's own **Logs** tab when logging is on for it. `console.log` and `print` go to the log every process of that language in the domain shares.
 - `sdk.env.get("ERP_URL", fallback)` and `sdk.env.require("ERP_KEY")` read the variables set under Processes > Environment.
 
-The SDK is domain-scoped to the domain the process belongs to — it can only access resources within that domain. The collection, tag, historian, and bridge APIs work as in `machhub-sdk-collections`, `machhub-sdk-realtime`, and `machhub-sdk-advanced`. `sdk.auth.login` is not needed; the worker is already authenticated.
+The SDK is domain-scoped to the domain the process belongs to — it can only access resources within that domain. The collection, tag, historian, notification, and bridge APIs work as in `machhub-sdk-collections`, `machhub-sdk-realtime`, and `machhub-sdk-advanced`. `sdk.auth.login` is not needed; the worker is already authenticated.
 
 > **Python on MACHHUB 1:** there is no `sdk` in Python processes. Use tag and SQL Inputs and Outputs.
 
-> **`sdk.tag` and app tools:** when a Process runs as a person (an app's AI tool, or `machhub_processes_run`), `sdk.tag` throws. Read with a `tag` input and write with a `tag_write` output instead; the person's rights are checked on both. Cron, interval, tag change, HTTP and startup runs keep `sdk.tag`. `sdk.collection` and `sdk.processes` still work. Making a Process a tool: `machhub-app-mcp`. `sdk.Close` throws there too, and Python's `sdk.close` in every run.
+> **`sdk.tag` and app tools:** when a Process runs as a person (an app's AI tool, or `machhub_processes_run`), `sdk.tag` throws. Read with a `tag` input and write with a `tag_write` output instead; the person's rights are checked on both. Cron, interval, tag change, HTTP and startup runs keep `sdk.tag`. `sdk.collection`, `sdk.notifications` and `sdk.processes` still work. Making a Process a tool: `machhub-app-mcp`. `sdk.Close` throws there too, and Python's `sdk.close` in every run.
 
 ### Python Process
 
@@ -495,7 +507,33 @@ config.field: "status"             # dot-notation: "result.nested.value" also wo
 ```
 Writes `returnValue.status` to the tag `alerts/room1/status`.
 
-Set `optional: true` (`config.optional` in the nested shape) on an output that only applies on some branches: when the field is missing from the return value, the write is skipped rather than failing the run.
+Set `optional: true` (`config.optional` in the nested shape) on an output that only applies on some branches: when the field is missing or `null` in the return value, the write is skipped rather than failing the run.
+
+### Notification (MACHHUB 2)
+
+Sends a message through any configured notification channel in the Workspace (`email`, `msgraph`, `telegram`, `whatsapp`, `teams`, `slack`, `webhook`, `onboard_display`):
+
+```json
+{
+  "type": "notification",
+  "config": {
+    "channel_id": "Ops Email",
+    "recipients": ["ops@example.com", "groups:shift_leads"],
+    "subject": "High temp on {{output.line}}",
+    "body": "Sensor reached {{output.value}}°C.",
+    "priority": "high",
+    "field": "shouldNotify",
+    "optional": true
+  }
+}
+```
+
+- `channel_id` takes `"notification_channels:<id>"` or the channel's exact name.
+- `recipients` takes `"notification_recipients:<id>"`, `"users:<id>"`, `"groups:<id>"` or raw addresses (email, Telegram chat ID, WhatsApp phone). Omit it for self-addressed channels (Teams, Slack, Webhook, Onboard Display).
+- `channel_id`, `recipients`, `subject` and `body` accept `{{output.field}}` placeholders, escaped for the channel's format (`text`, `markdown`, `html`, `json`). When `body` is omitted, `field` supplies the message text.
+- With `optional: true`, `field` is required: when that field is missing, `null`, `false` or empty string (`""`) in the return value, sending is skipped instead of failing the run.
+- `async: true` queues the delivery in the outbox with automatic retries instead of waiting on the provider. A failed notification does not block later outputs in the list, though the run still ends failed.
+- To send imperatively from Process code instead of a declarative output, call `await sdk.notifications.send(...)` (`machhub-sdk-advanced` / `machhub-sdk-python`).
 
 ---
 
@@ -597,8 +635,8 @@ import type {
   InputType,         // 'tag' | 'sql'
   InputConfig,       // tag, query
   ProcessInput,      // name, type, config
-  OutputType,        // 'sql' | 'tag_write'
-  OutputConfig,      // query, tag, field
+  OutputType,        // 'sql' | 'tag_write' | 'notification'
+  OutputConfig,      // query, tag, field, optional, channel_id, recipients, subject, body, format, priority, async
   ProcessOutput,     // type, config
   ProcessKey,        // { key: string }
   ProcessValue,      // { value: string }
@@ -631,6 +669,9 @@ await sdk.collection('events').delete(id);
 
 // Processes, by name, as the signed-in user
 const result = await sdk.processes.execute('calculateOEE', { line: 'Line1' });
+
+// Notifications (MACHHUB 2 / SDK 2), through any Workspace channel
+await sdk.notifications.send({ channel: 'Ops Email', recipients: ['ops@example.com'], subject: 'Alert', body: 'Line 1 stopped' });
 ```
 
 A relation field can come back as `"table:id"`, `{ Table, ID }` or `{ tb, id }`; `AsRecordIDString(value)` turns any of them into `"table:id"`. Behind a path-hosted app the SDK keeps the page's own port in its URLs.
@@ -658,7 +699,7 @@ curl -X POST https://machhub.example.com/process/calculate-oee   -H "X-Machhub-A
 ## Execution Behaviour
 
 ### Async outputs (HTTP and Execute-by-Name)
-For HTTP-triggered processes and execute-by-name calls the function **return value is sent to the caller immediately** after your code completes. Outputs (SQL writes, tag writes) then run asynchronously in the background. Your code does not wait for them. This keeps HTTP latency low; errors in outputs are logged but do not affect the HTTP response.
+For HTTP-triggered processes and execute-by-name calls the function **return value is sent to the caller immediately** after your code completes. Outputs (SQL writes, tag writes, notifications) then run asynchronously in the background. Your code does not wait for them. This keeps HTTP latency low; errors in outputs are logged but do not affect the HTTP response.
 
 For all other trigger types (cron, interval, tag_change, manual from the UI) outputs are synchronous — an output error will propagate and be logged.
 
@@ -697,6 +738,8 @@ Add npm packages:
 ]
 ```
 Generates `package.json`, runs `npm install`, restarts TypeScript worker.
+
+New Workspaces on MACHHUB 2 install `@machhub-dev/sdk-ts` 2 (`next` tag, required for `sdk.notifications`, `sdk.alarms`, etc.). Older Workspaces stay on 1.x until upgraded on the packages page.
 
 **Note:** Standard library modules (Node.js built-ins like `fs`, `path`) are always available without adding packages.
 
@@ -778,7 +821,7 @@ const workerWs = new WebSocket(
 1. Add a **tag_change trigger** on the sensor tag
 2. Read the new value from `trigger.data.payload` (Python: `trigger['data']['payload']`)
 3. Check it against a threshold
-4. Add a **tag_write output** to publish to an alert tag (monitored by the frontend)
+4. Add a **tag_write output** to publish to an alert tag, and/or a **notification output** (`optional: true`, guarded by `field`) to message a channel only when the threshold is crossed
 
 ### Pattern: Custom HTTP API Endpoint
 1. Add an **HTTP trigger** with a descriptive endpoint slug (e.g., `calculate-kpi`)

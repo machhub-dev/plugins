@@ -254,8 +254,8 @@ Framework-agnostic guides for the MACHHUB TypeScript SDK, and one for the Python
 | `machhub-sdk-authorization`  | `checkAction`/`checkPermission`, users, groups, permissions                 |
 | `machhub-sdk-realtime`       | Tag subscribe/publish, wildcards, and the fan-out hub                       |
 | `machhub-sdk-file-handling`  | File fields: upload, replace, clear, download as Blob                       |
-| `machhub-sdk-advanced`       | Historian, CSV export, Data Bridge, alarms, Knowledge and Workspace         |
-| `machhub-sdk-processes`      | Server-side Python/TypeScript processes and their triggers                  |
+| `machhub-sdk-advanced`       | Historian, CSV export, Data Bridge, alarms, notifications, Knowledge and Workspace |
+| `machhub-sdk-processes`      | Server-side Python/TypeScript processes, triggers and outputs (SQL, tags, notifications) |
 | `machhub-sdk-python`         | The Python SDK (`machhub-sdk`): scripts, services and Python Processes      |
 
 ### Framework Skills

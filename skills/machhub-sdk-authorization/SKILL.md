@@ -74,7 +74,9 @@ IDs: pass the `id` from `getUsers()` or `getGroups()` as a string, using `Record
 
 ## Built-in features
 
-`applications`, `users`, `groups`, `api_keys`, `upstreams`, `namespace`, `historian`, `raw_query`, `collections`, `processes`, `flows`, `nodered`, `integration`, `dashboard`, `logs`, `general_settings`, `gateway`, `license`, `backups`, `restores`, `assistant`.
+`applications`, `users`, `groups`, `api_keys`, `upstreams`, `namespace`, `historian`, `raw_query`, `collections`, `processes`, `flows`, `nodered`, `integration`, `dashboard`, `logs`, `general_settings`, `gateway`, `license`, `backups`, `restores`, `assistant`, and on MACHHUB 2: `notifications`, `artifacts`, `knowledge`, `reporting`, `workflow`, `app_assistant`, `workspace_gateway`, `personal_chat_profile`.
+
+Hosted apps acting without a signed-in user (or for an operator who lacks the underlying feature) can be granted `collections`, `historian`, `namespace`, `processes`, `flows`, and `notifications` (`read` or `read-write`) under Applications > Access.
 
 For app-specific rules like "can approve orders", define your own feature (e.g. `orders_approval`) in the Permissions page import, grant it to groups, and check it with `checkAction`.
 

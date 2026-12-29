@@ -1,6 +1,6 @@
 ---
 name: machhub-sdk-advanced
-description: Historian (time-series) reads with the MACHHUB SDK — latest values, time windows, aggregated CSV export — plus read-only Data Bridge queries (`sdk.bridge`), calling server-side logic via Processes, and the MACHHUB 2 areas (alarms, Knowledge search, Workspace folders, Explorer, the app's AI chat, server capabilities). Use for trends, charts, reports, exports, alarm lists, searching documents, and reading an external SQL database from an app or process.
+description: Historian (time-series) reads with the MACHHUB SDK — latest values, time windows, aggregated CSV export — plus read-only Data Bridge queries (`sdk.bridge`), calling server-side logic via Processes, and the MACHHUB 2 areas (alarms, notifications, Knowledge search, Workspace folders, Explorer, the app's AI chat, server capabilities). Use for trends, charts, reports, exports, alarm lists, sending or listing notifications, searching documents, and reading an external SQL database from an app or process.
 license: MPL-2.0
 metadata:
   related_skills: "machhub-sdk-realtime, machhub-sdk-processes, machhub-databridge-json, machhub-namespace-json"
@@ -100,7 +100,7 @@ const { columns, rows, truncated } = await sdk.bridge('databridges:erp').query<{
 
 ## Server-side logic
 
-The SDK has **no** `sdk.function`, `sdk.flow`, or `sdk.workflow` API. To run logic on the server, like sending email, calling third-party APIs with secrets, heavy calculations, or scheduled jobs, write a **Process** and call it:
+The SDK has **no** `sdk.function`, `sdk.flow`, or `sdk.workflow` API. To run logic on the server — calling third-party APIs with secrets, heavy calculations, or scheduled jobs — write a **Process** and call it (for sending messages through a configured Workspace channel, use `sdk.notifications.send` below or a Process `notification` output):
 
 ```ts
 const result = await sdk.processes.execute('calculate_oee', { line: 'Line1', shift: 'A' });
@@ -121,6 +121,16 @@ const stop = sdk.alarms.subscribe((snap) => render(snap.alarms), { intervalMs: 2
 await sdk.alarms.ack('alarm_rules:pump_101_trip', 'Checked on site');
 await sdk.alarms.shelve('alarm_rules:tank_2_low', 60, 'Sensor replacement');           // minutes
 const { items } = await sdk.alarms.occurrences({ openOnly: true, priorities: ['high', 'critical'] });
+
+// Notifications: send through any enabled channel (email, msgraph, telegram, whatsapp, teams, slack, webhook, onboard_display)
+await sdk.notifications.send({
+  channel: 'Ops Email',                    // "notification_channels:<id>" or exact channel name
+  recipients: ['ops@example.com'],         // recipient/user/group IDs or raw addresses; omit for teams/slack/webhook/onboard_display
+  subject: 'Line 1 stopped',
+  body: 'Fault code E42 on station 3.',    // optional: format ('text' | 'markdown' | 'html' | 'json'), priority, eventType, async: true
+});
+const channels = await sdk.notifications.channels();       // secrets omitted; also recipients(), templates()
+const deliveries = await sdk.notifications.deliveries({ statuses: ['failed'], limit: 20 });
 
 // Knowledge: passages of records and files, in collections switched on for it
 const { hits } = await sdk.knowledge.search('pump pressure limit', { k: 5 }); // hit.text, .record_id, .page
@@ -143,6 +153,7 @@ if (await sdk.server.has(name)) { /* … */ }
 ```
 
 - Reading alarms needs the `dashboard` feature; acknowledging and shelving need it at `read-write`. Do not build alarm logic on tags when the engine already has the rule.
+- Reading notification channels, recipients, templates and delivery history needs `notifications` (`read`); `notifications.send` needs `notifications` at `read-write` (held by the signed-in person, or granted to the app under Applications > Access). Pass `async: true` to queue in the outbox with automatic retries instead of waiting on the provider.
 - `sdk.workspace.deleteFolder`, `alarms.ack` and `alarms.shelve` change things for everyone: call them from the person's own click.
 - `sdk.explorer` reads and applies the whole folder tree as one document (`machhub-explorer-json`).
 - `sdk.aiClients`, and setting up the assistant that `sdk.chat` talks to: `machhub-app-mcp`.

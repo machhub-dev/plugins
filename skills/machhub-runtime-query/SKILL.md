@@ -99,14 +99,14 @@ value-casing caveat you hit. Offer to refine or save the script if useful.
 ## Read-only contract
 
 The harness **blocks** every call that changes something — records, views, tags, process
-triggers, folders, alarms, users and AI client keys — by throwing. Available read surfaces:
+triggers, folders, alarms, notifications, users and AI client keys — by throwing. Available read surfaces:
 
 - **Collections:** `filter` · `orFilter` · `filterInArray` · `orFilterInArray` · `sort` ·
   `limit` · `offset` · `expand` · `getAll` · `first` · `count` · `getOne`
 - **Historian (HTTP):** `query(SurrealQL)` · `getHistoricalData` · `getLastNValues` ·
   `getAllHistorizedTags` · `getHistoricalDataAsCSV`
 - **Tags:** `getAllTags` (HTTP) · `subscribe` (live, MQTT — best-effort, see Limits)
-- **MACHHUB 2:** `alarms.live/occurrences/events` · `knowledge.search` · `workspace.tree/items/versions` ·
+- **MACHHUB 2:** `alarms.live/occurrences/events` · `notifications.channels/recipients/templates/deliveries` · `knowledge.search` · `workspace.tree/items/versions` ·
   `explorer.get/validate` · `collection(...).views/history` · `server.info`
 - **Processes:** `getProcesses` (read). `execute(name, input)` is allowed but **may have side
   effects** — confirm with the user before running a process that isn't clearly read-only.

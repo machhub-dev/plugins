@@ -1,6 +1,6 @@
 ---
 name: machhub-sdk-python
-description: Use MACHHUB from Python with the `machhub-sdk` package (`from machhub import SDK, AsyncSDK`) - scripts, notebooks, services and the ready-made `sdk` inside a Python Process. Use when writing Python that reads or writes MACHHUB collections, tags, historian data, processes, alarms, Knowledge or Data Bridges, when a Python Process needs `sdk`, or when translating `@machhub-dev/sdk-ts` code to Python.
+description: Use MACHHUB from Python with the `machhub-sdk` package (`from machhub import SDK, AsyncSDK`) - scripts, notebooks, services and the ready-made `sdk` inside a Python Process. Use when writing Python that reads or writes MACHHUB collections, tags, historian data, processes, alarms, notifications, Knowledge or Data Bridges, when a Python Process needs `sdk`, or when translating `@machhub-dev/sdk-ts` code to Python.
 license: MPL-2.0
 metadata:
   related_skills: "machhub-sdk-processes, machhub-sdk-collections, machhub-sdk-realtime, machhub-sdk-advanced, machhub-sdk-authentication"
@@ -158,6 +158,8 @@ sdk.knowledge.search("pump pressure limit", k=5)["hits"]
 sdk.workspace.items(type="collection", query="order", limit=20)
 sdk.alarms.live(active_only=True)["alarms"]
 sdk.alarms.ack("alarm_rules:pump_101_trip", "Checked on site")
+sdk.notifications.send("Ops Email", "Line 1 stopped", subject="Alert", recipients=["ops@example.com"], async_send=True)
+sdk.notifications.channels()  # also recipients(), templates(), deliveries(statuses=["failed"], limit=20)
 sdk.server.has("...")  # whether this server offers a capability
 ```
 
@@ -191,6 +193,7 @@ Methods become snake_case and option objects become keyword arguments: `getAll({
 | `{ httpUrl, mqttUrl }` | `SDKConfig(http_url=, mqtt_url=)` |
 | `null` from `first()` | `None` |
 | `alarms.subscribe(cb, { intervalMs: 2000 })` | `alarms.subscribe(cb, interval=2.0)`, in seconds |
+| `notifications.send({ channel, body, async: true })` | `notifications.send(channel, body, async_send=True)` |
 | `sdk.aiClients` | `sdk.ai_clients` |
 | `Blob`, `Date` | `bytes`, `datetime` |
 | `Initialize` answers `false` | raises `ValueError` |

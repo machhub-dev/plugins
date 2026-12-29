@@ -14,7 +14,7 @@
  *            or HTTP request details (http trigger).
  * context  — full context object (also has: timestamp, domain_id, process_name, process_id, execution_id)
  *
- * Return value → processed by your configured Outputs (SQL writes, tag writes).
+ * Return value → processed by your configured Outputs (SQL writes, tag writes, notifications).
  *
  * SDK:
  *   The MACHHUB SDK is auto-injected as the global `sdk`.
@@ -156,6 +156,13 @@ if (latest && latest.value > 90) {
         source: 'process',
         value: latest.value,
         timestamp: new Date().toISOString()
+    });
+    // MACHHUB 2 / SDK 2: send through a configured Workspace notification channel
+    await sdk.notifications.send({
+        channel: 'Ops Alerts',
+        subject: 'High reading',
+        body: `Latest reading reached ${latest.value}.`,
+        priority: 'high',
     });
 }
 

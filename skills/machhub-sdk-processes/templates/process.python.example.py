@@ -31,7 +31,7 @@
 #                      merged into inputs automatically. Access via inputs['field'].
 #                      Raw request details (headers, query params) are in trigger['data'].
 #
-# Return value → processed by your configured Outputs (SQL writes, tag writes).
+# Return value → processed by your configured Outputs (SQL writes, tag writes, notifications).
 
 from datetime import datetime, timezone
 
@@ -192,6 +192,14 @@ async def execute_with_sdk(context):
 
     for row in low:
         await sdk.collection("reorders").create({"sku": row["sku"], "qty": 50})  # noqa: F821
+
+    if low:
+        await sdk.notifications.send(  # noqa: F821
+            "Ops Alerts",
+            f"Created {len(low)} reorder(s).",
+            subject="Low stock",
+            async_send=True,
+        )
 
     sdk.log.info("reorders made", len(low))  # noqa: F821
     return {"reorders": len(low)}
