@@ -29,7 +29,7 @@ An app's **type** decides how MACHHUB runs its build:
   | `MACHHUB_RUNTIME_ID`, `MACHHUB_CLIENT_SECRET` | The app's credentials for MACHHUB. Keep the secret on the server |
   | `MACHHUB_DOMAIN` | The domain the app runs in, `domains:<id>` |
 
-  Anything else the app needs (an API key, a setting) goes in a MACHHUB collection the app reads, or a file the app writes on first start (next point).
+  Anything else the app needs (an API key, a setting) goes in a MACHHUB collection the app reads, or a file the app writes on first start (next point). A plain setting that differs per workspace, and that anyone may read, can come from `workspace.settings` (`machhub-workspace-settings`).
 - **Files.** Every deploy deletes the app's folder and unpacks the new build. Keep state the app writes (a SQLite file, generated keys, uploads) outside it, for example under `$HOME/.local/share/<app>`, and create that folder on start.
 - **Process.** The server runs as the MACHHUB service's user (root on a Linux box). Its stdout and stderr go to the app's log.
 

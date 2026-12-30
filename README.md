@@ -290,9 +290,10 @@ by the Designer extension — see [Designer Workspace Layout](#-designer-workspa
 | `machhub-headless-sdk`     | Running the SDK from a standalone Node script, no browser or UI        |
 | `machhub-runtime-query`    | Answering data questions against the live runtime, read-only           |
 | `machhub-ssr-app`          | Building and deploying an app that runs its own Node server (ssr)      |
+| `machhub-workspace-settings` | What differs per workspace, from `workspace.settings` (MACHHUB Workbench) |
 | `machhub-app-mcp`          | An app's AI tools, its MCP address, people's keys and approvals (MACHHUB 2) |
 
-**Total: 24 skills**
+**Total: 25 skills**
 
 ---
 
@@ -350,6 +351,7 @@ plugins/
     ├── machhub-headless-sdk/       # Standalone Node scripts
     ├── machhub-runtime-query/      # Live read-only runtime queries
     ├── machhub-ssr-app/            # Apps with their own Node server
+    ├── machhub-workspace-settings/ # Values that differ per workspace
     ├── machhub-app-mcp/            # An app's AI tools and MCP address
     ├── machhub-sdk-initialization/ # SDK setup
     ├── machhub-sdk-architecture/   # App structure
