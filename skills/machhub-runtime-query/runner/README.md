@@ -27,9 +27,9 @@ Errors go to **stderr** prefixed `[MCH ERROR]` with exit 1.
 ## How it connects
 
 `getSdk()` calls `sdk.Initialize({ application_id: '' })`. In Node (no browser) that defaults
-to `http://localhost:61888` — the Designer **runtime connection proxy**, which injects the
+to `http://localhost:61888` — the **proxy of MACHHUB Workbench or the Designer**, which injects the
 developer key + `Domain: domains:<app>` into every request. So **no credentials are needed
-here**; whichever runtime the Designer is connected to is the one you query.
+here**; whichever runtime Workbench or the Designer is connected to is the one you query.
 
 ## Notes / env overrides
 

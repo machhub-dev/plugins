@@ -176,6 +176,8 @@ Uploading is a **replace**, and it reaches the running server, not only the stor
 
 ## Using it from the Designer extension
 
+In MACHHUB Workbench the file is the same, but there is no panel: press **Deploy** on the project page and choose it. See `machhub-workbench`.
+
 1. Put the file at `_namespaces/<name>.json`. The filename is yours to choose — the `name` field inside is the identity — but keeping them the same avoids confusion.
 2. Open the **Namespaces** panel. Each namespace appears with its folder/tag counts and a colored status dot (synced / modified / new / server-only).
 3. Right-click it:

@@ -20,7 +20,7 @@ A MACHHUB Vue app is **a static SPA that runs in the browser**. MACHHUB hosts it
 
 Anything that seems to need a server (secrets, schedules, third-party APIs) becomes a **MACHHUB Process** (`machhub-sdk-processes`).
 
-Zero-config works everywhere. The dev server has no `/_cfg`, so the SDK uses the Designer extension on `localhost:61888`. Once deployed, MACHHUB serves `/_cfg`. See `machhub-sdk-initialization`.
+Zero-config works everywhere. The dev server has no `/_cfg`, so the SDK uses MACHHUB Workbench or the Designer extension, whichever is connected, on `localhost:61888`. Once deployed, MACHHUB serves `/_cfg`. See `machhub-sdk-initialization`.
 
 ---
 
@@ -58,7 +58,7 @@ export const sdk = new SDK();
 
 export async function initSDK() {
   if (!(await sdk.Initialize())) { // no arguments: zero-config
-    throw new Error('MACHHUB SDK failed to initialize. Is the Designer extension connected?');
+    throw new Error('MACHHUB SDK failed to initialize. Is MACHHUB Workbench or the Designer extension connected?');
   }
 }
 ```
@@ -232,7 +232,7 @@ A topic has only one SDK handler, and `tag.unsubscribe` takes one topic string. 
 npm run build   # writes build/ with index.html at the top level
 ```
 
-Upload `build/` with the Designer extension and set **Application Type = SPA** on the Applications page. Don't add a `server.js`.
+Deploy with MACHHUB Workbench (`machhub-workbench`), or upload `build/` with the Designer extension. Set **Application Type = SPA** on the Applications page. Don't add a `server.js`.
 
 ---
 

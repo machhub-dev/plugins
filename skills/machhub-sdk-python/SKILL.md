@@ -82,7 +82,7 @@ async with AsyncSDK(config) as sdk:
 - Keep the key in the environment or a secret store, never in the code.
 - One SDK object holds one signed-in person. A server that signs people in with `sdk.auth.login` makes one for each.
 
-To use the Designer's connection instead of a key, set `application_id` and `http_url="http://localhost:61888"`, and leave `developer_key` out. Tags do not work through it.
+To use the connection of MACHHUB Workbench or the Designer instead of a key, set `application_id` and `http_url="http://localhost:61888"`, and leave `developer_key` out. Tags do not work through it.
 
 ---
 

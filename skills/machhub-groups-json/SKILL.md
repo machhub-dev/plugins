@@ -113,6 +113,8 @@ To give a group **multiple actions** on the same feature, add one entry per acti
 
 ## Using it from the Designer extension
 
+In MACHHUB Workbench the file is the same, but there is no panel: press **Deploy** on the project page and choose it. See `machhub-workbench`.
+
 1. Put the file at `_permissions/groups.json`.
 2. Open the **Permissions** panel — `groups.json` appears next to `permissions.json` with a colored status dot (synced / modified / new / server-only).
 3. Right-click it:

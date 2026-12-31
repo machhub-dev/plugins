@@ -761,6 +761,8 @@ When generating more than one collection at once, wrap them in an array:
 
 **Method 3: The Designer Extension (`_collections/`)**
 
+In MACHHUB Workbench the file is the same, but there is no panel: press **Deploy** on the project page and choose it. See `machhub-workbench`.
+
 Each collection is a file at `_collections/<name>.json`, synced from the **Collections**
 panel. The `name` field *inside* the file is the identity the server matches on — not the
 filename, which the extension never renames. Right-click a collection for **Upload to

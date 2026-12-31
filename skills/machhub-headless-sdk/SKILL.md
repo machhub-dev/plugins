@@ -8,23 +8,23 @@ metadata:
 
 # Headless MACHHUB SDK (for AI agents)
 
-Run a **standalone Node ESM script** that imports the SDK package directly. It authenticates against the live backend through the MACHHUB Designer Extension's proxy.
+Run a **standalone Node ESM script** that imports the SDK package directly. It authenticates against the live backend through the proxy of MACHHUB Workbench or the MACHHUB Designer Extension.
 
 ## How it works
 
-The MACHHUB Designer (VSCode) extension runs an authenticated **proxy at `http://localhost:61888`** (this is also the dev/preview server that serves the app). When the SDK's `Initialize()` runs with **no `window`** (i.e. in Node), it falls back to `hostname = 'localhost'` and port `61888` - exactly the proxy. Auth and credentials are handled entirely by the extension; the script passes no keys.
+MACHHUB Workbench (`machhub-workbench`) or the MACHHUB Designer (VSCode) extension runs an authenticated **proxy at `http://localhost:61888`**. When the SDK's `Initialize()` runs with **no `window`** (i.e. in Node), it falls back to `hostname = 'localhost'` and port `61888` - exactly the proxy. Auth and credentials are handled entirely by the proxy; the script passes no keys.
 
 Verified in `node_modules/@machhub-dev/sdk-ts/dist/sdk-ts.js`: in `Initialize()`, `hostname = typeof window !== 'undefined' ? window.location.hostname : 'localhost'`, and the env config port defaults to `61888`.
 
 ## Prerequisites (ALL required)
 
-- MACHHUB Designer Extension installed and active in this VSCode workspace.
-- The extension proxy is up at `http://localhost:61888` - i.e. the MACHHUB dev/preview server is running and reachable. (`curl http://localhost:61888` should respond.)
-- User is logged in through the extension (the proxy injects auth; an expired session = 401s).
+- MACHHUB Workbench open and connected to a workspace, or the MACHHUB Designer Extension active in this VSCode workspace.
+- The proxy is up at `http://localhost:61888`. (`curl http://localhost:61888` should respond.)
+- With the extension: the user is logged in (the proxy injects auth; an expired session = 401s).
 - Package present: `@machhub-dev/sdk-ts`.
 - Run with Node ESM (`.mjs`, or `"type":"module"`). Use the workspace's Node so it resolves the installed SDK.
 
-If the proxy is down or the user is logged out, the script fails - there is no other auth path. Ask the user to start the MACHHUB dev server / log in via the extension.
+If the proxy is down or the user is logged out, the script fails - there is no other auth path. Ask the user to press Connect in MACHHUB Workbench, or to start the MACHHUB dev server / log in via the extension.
 
 ## Quick start
 
@@ -33,9 +33,9 @@ If the proxy is down or the user is logged out, the script fails - there is no o
 import { SDK } from '@machhub-dev/sdk-ts';
 
 const sdk = new SDK();
-// No config: the proxy supplies credentials and the domain the Designer is connected to.
+// No config: the proxy supplies credentials and the connected domain.
 if (!(await sdk.Initialize())) {
-  console.error('SDK init failed - is the extension proxy on :61888 up and are you logged in?');
+  console.error('SDK init failed - is MACHHUB Workbench or the Designer extension connected on :61888?');
   process.exit(1);
 }
 

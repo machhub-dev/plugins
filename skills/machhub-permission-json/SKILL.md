@@ -102,6 +102,8 @@ Each item in the `features` array represents one permission group.
 
 ## Using it from the Designer extension
 
+In MACHHUB Workbench the file is the same, but there is no panel: press **Deploy** on the project page and choose it. See `machhub-workbench`.
+
 1. Put the file at `_permissions/permissions.json`.
 2. Open the **Permissions** panel — `permissions.json` appears next to `groups.json` with a colored status dot (synced / modified / new / server-only).
 3. Right-click it:
