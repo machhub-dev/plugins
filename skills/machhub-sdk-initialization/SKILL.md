@@ -50,6 +50,7 @@ An app or script doesn't know which domain it runs in, and shouldn't. The domain
 - ❌ No `application_id` in `Initialize()`, no `APP_ID` constant, no `<domain>.<collection>` prefixes in app code.
 - ✅ Collection calls take the short name (`sdk.collection('deals')`); the server adds the domain.
 - ✅ Record IDs come from the server. Keep the `RecordID` a record came back with, or `RecordIDToString(record.id)` for a URL or a Map key, and never rebuild one from a bare ID (see `machhub-sdk-collections`). Route on the full ID string, not on the part after `:`.
+- ✅ To show which workspace this is, or for a value that differs per workspace, use `workspace` (see `machhub-workspace-settings`), never a constant.
 - ✅ Inside a Process, the domain is `context.domain_id` (see `machhub-sdk-processes`). Raw Process SQL is the one place that spells it out (`` `<domainId>.<collection>` ``), because SQL has no short names.
 
 ---
