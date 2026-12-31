@@ -29,7 +29,7 @@ If the user asks for something that seems to need a server, like a secret, a sch
 
 `sdk.Initialize()` with no arguments fetches `/_cfg` from the page's own origin:
 
-- **Local dev** (`npm run dev`): nothing serves `/_cfg`, so the SDK falls back to the **MACHHUB Designer extension** runtime on `localhost:61888`. Keep the Designer extension connected in VS Code, and that is all the setup there is.
+- **Local dev** (`npm run dev`): nothing serves `/_cfg`, so the SDK falls back to `localhost:61888`, where **MACHHUB Workbench** or the **MACHHUB Designer extension** in VS Code answers. Keep one of them connected, and that is all the setup there is.
 - **Deployed on MACHHUB**: MACHHUB's generated `server.js` serves `/_cfg` (runtime ID, port or path hosting) and proxies `/machhub/*` to the API. The same bundle works on a port or behind a path like `/myapp` without any change.
 
 So one build works everywhere, with no environment files.
@@ -98,7 +98,7 @@ export async function getSDK(): Promise<SDK> {
   ready ??= sdk.Initialize();
   if (!(await ready)) {
     ready = null; // allow a retry
-    throw new Error('MACHHUB SDK failed to initialize. Is the Designer extension connected?');
+    throw new Error('MACHHUB SDK failed to initialize. Is MACHHUB Workbench or the Designer extension connected?');
   }
   return sdk;
 }
@@ -356,7 +356,7 @@ export function useTag<T = unknown>(topic: string) {
 npm run build   # outputs build/ (index.html at the top level)
 ```
 
-Upload with the Designer extension. It uploads the contents of `build/` by default (the **Build Folder Path** setting in the runtime profile). On the Applications page, set **Application Type = SPA**. Don't add a `server.js` or a start script, because MACHHUB supplies both.
+Deploy with MACHHUB Workbench (`machhub-workbench`), or upload with the Designer extension. The extension uploads the contents of `build/` by default (the **Build Folder Path** setting in the runtime profile). On the Applications page, set **Application Type = SPA**. Don't add a `server.js` or a start script, because MACHHUB supplies both.
 
 ---
 

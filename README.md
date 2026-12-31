@@ -13,11 +13,11 @@ and any other host that reads the Agent Skills format. See [Install](#-install).
 
 A MACHHUB app is a **client-only SPA**. MACHHUB hosts it and is its backend.
 
-1. Install the [MACHHUB Designer Extension](https://marketplace.visualstudio.com) in VS Code and connect it to a runtime.
+1. Connect your computer to MACHHUB: with **MACHHUB Workbench**, a desktop app, or with the [MACHHUB Designer Extension](https://marketplace.visualstudio.com) in VS Code. One is enough.
 2. `npm install @machhub-dev/sdk-ts`
 3. Add these skills to your agent. See [Install](#-install).
-4. Call `await sdk.Initialize()` with **no arguments**. The same build works in `npm run dev` (through the Designer) and once uploaded (MACHHUB serves the config).
-5. Build to `build/`, upload it with the Designer, and set Application Type = SPA.
+4. Call `await sdk.Initialize()` with **no arguments**. The same build works in `npm run dev` (through Workbench or the Designer) and once uploaded (MACHHUB serves the config).
+5. Build to `build/`, deploy it with Workbench or upload it with the Designer, and set Application Type = SPA.
 
 There are no environment variables, no app IDs or URLs in code, and no server of your own. See `machhub-sdk-initialization`. An app that needs its own Node server is an ssr app: see `machhub-ssr-app`.
 
@@ -290,10 +290,11 @@ by the Designer extension — see [Designer Workspace Layout](#-designer-workspa
 | `machhub-headless-sdk`     | Running the SDK from a standalone Node script, no browser or UI        |
 | `machhub-runtime-query`    | Answering data questions against the live runtime, read-only           |
 | `machhub-ssr-app`          | Building and deploying an app that runs its own Node server (ssr)      |
+| `machhub-workbench`        | MACHHUB Workbench, the desktop app: connecting, deploying, and how to work beside it |
 | `machhub-workspace-settings` | What differs per workspace, from `workspace.settings` (MACHHUB Workbench) |
 | `machhub-app-mcp`          | An app's AI tools, its MCP address, people's keys and approvals (MACHHUB 2) |
 
-**Total: 25 skills**
+**Total: 26 skills**
 
 ---
 
@@ -310,9 +311,9 @@ by the Designer extension — see [Designer Workspace Layout](#-designer-workspa
 ## 🛠️ Development Workflow
 
 1. Pick the framework skill (Angular, React, Vue, or SvelteKit) and follow its setup.
-2. Connect the Designer extension to a runtime, then run `npm run dev`.
+2. Connect MACHHUB Workbench or the Designer extension to a runtime, then run `npm run dev`.
 3. Use the core SDK skills for data, auth, tags, files, and history.
-4. Run `npm run build`, then upload `build/` from the Designer and set the application type to SPA.
+4. Run `npm run build`, then deploy with Workbench, or upload `build/` from the Designer, and set the application type to SPA.
 
 ---
 
@@ -351,6 +352,7 @@ plugins/
     ├── machhub-headless-sdk/       # Standalone Node scripts
     ├── machhub-runtime-query/      # Live read-only runtime queries
     ├── machhub-ssr-app/            # Apps with their own Node server
+    ├── machhub-workbench/          # The desktop app beside your AI tool
     ├── machhub-workspace-settings/ # Values that differ per workspace
     ├── machhub-app-mcp/            # An app's AI tools and MCP address
     ├── machhub-sdk-initialization/ # SDK setup

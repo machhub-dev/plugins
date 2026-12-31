@@ -1,6 +1,6 @@
 ---
 name: machhub-runtime-query
-description: Answer natural-language data questions about the LIVE MACHHUB runtime by writing and running TypeScript/Node against it. Use when the user asks to look up, find, list, count, filter, inspect, summarize, or report on records in a MACHHUB collection, tag, historian series, or process — e.g. "which items are inactive?", "how many open purchase orders?", "show low-stock locations", "what's the latest reading for tag X". Connects through the Designer runtime connection on :61888 (no credentials needed). READ-ONLY — never mutates data. Discovers schema from the runtime, runs a query, returns the answer.
+description: Answer natural-language data questions about the LIVE MACHHUB runtime by writing and running TypeScript/Node against it. Use when the user asks to look up, find, list, count, filter, inspect, summarize, or report on records in a MACHHUB collection, tag, historian series, or process — e.g. "which items are inactive?", "how many open purchase orders?", "show low-stock locations", "what's the latest reading for tag X". Connects through MACHHUB Workbench or the Designer extension on :61888 (no credentials needed). READ-ONLY — never mutates data. Discovers schema from the runtime, runs a query, returns the answer.
 license: MPL-2.0
 metadata:
   related_skills: "machhub-sdk-collections, machhub-sdk-advanced, machhub-sdk-processes, machhub-sdk-realtime, machhub-sdk-initialization"
@@ -21,12 +21,12 @@ the `machhub-sdk-*` skills.
 
 ## How the connection works (so you trust the results)
 
-The MACHHUB Designer extension runs a proxy on **`localhost:61888`** that forwards to whichever
+MACHHUB Workbench or the MACHHUB Designer extension runs a proxy on **`localhost:61888`** that forwards to whichever
 runtime it's connected to, **injecting the developer key + `Domain` header automatically**. In
 Node, the SDK's `Initialize()` defaults to exactly that URL — so the harness needs **no
-credentials**. You're always querying the runtime shown as "Connected" in the VS Code status bar.
+credentials**. You're always querying the runtime shown as connected in Workbench, or in the VS Code status bar.
 
-**Prerequisite:** that status bar shows **MACHHUB: Connected**. If a query fails to connect,
+**Prerequisite:** Workbench is connected to a workspace, or that status bar shows **MACHHUB: Connected**. If a query fails to connect,
 that's the first thing to check (see Troubleshooting).
 
 ## Workflow (follow in order)
@@ -143,8 +143,8 @@ fields hold such ids — use `.expand('field')` / `getOne(id,{expand})` to resol
 
 ## Limits & gotchas
 
-- **Connection** = whatever the Designer is connected to. To query a different runtime, switch
-  the Designer connection.
+- **Connection** = whatever Workbench or the Designer is connected to. To query a different runtime, switch
+  the connection there.
 - **Case-sensitive values** — always do step 2 for enums/statuses.
 - **Live tags (MQTT)** fail auth through the headless proxy, so `tag.subscribe`/`subscribeFor`
   usually return nothing. Use **historian** (HTTP) for tag values instead.
@@ -154,7 +154,7 @@ fields hold such ids — use `.expand('field')` / `getOne(id,{expand})` to resol
 
 ## Troubleshooting
 
-- `Initialize() returned false` / connect errors → Designer status bar isn't "Connected".
+- `Initialize() returned false` / connect errors → Workbench is not connected, or the Designer status bar isn't "Connected".
   Click it → reconnect. Confirm the runtime is up: `node runner/schema.mjs`.
 - `Could not locate machhub-sdk-ts/dist` → build the SDK (`npm run build` in `../machhub-sdk-ts`)
   or set `MACHHUB_SDK_DIST`.

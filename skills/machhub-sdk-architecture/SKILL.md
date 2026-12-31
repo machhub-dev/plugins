@@ -123,4 +123,4 @@ vi.mock('$lib/machhub/sdk', () => ({
 }));
 ```
 
-To check real behaviour end to end, run the app with `npm run dev` against a Designer-connected runtime.
+To check real behaviour end to end, run the app with `npm run dev` against a runtime connected in MACHHUB Workbench or the Designer extension.

@@ -1,9 +1,9 @@
 ---
 name: machhub-sdk-initialization
-description: Initialize the MACHHUB TypeScript SDK (`@machhub-dev/sdk-ts`). Browser apps hosted on MACHHUB call `Initialize()` with no arguments, and it works in local dev (through the Designer extension) and once deployed. Covers how that discovery works, the one-SDK-per-app rule, and the narrow case for explicit config with an API key (Node scripts and external services).
+description: Initialize the MACHHUB TypeScript SDK (`@machhub-dev/sdk-ts`). Browser apps hosted on MACHHUB call `Initialize()` with no arguments, and it works in local dev (through MACHHUB Workbench or the Designer extension) and once deployed. Covers how that discovery works, the one-SDK-per-app rule, and the narrow case for explicit config with an API key (Node scripts and external services).
 license: MPL-2.0
 metadata:
-  related_skills: "machhub-sdk-architecture, machhub-sdk-collections, machhub-sdk-authentication, machhub-sdk-realtime, machhub-headless-sdk"
+  related_skills: "machhub-sdk-architecture, machhub-sdk-collections, machhub-sdk-authentication, machhub-sdk-realtime, machhub-headless-sdk, machhub-workbench"
 ---
 
 ## The rule
@@ -26,14 +26,14 @@ Don't give a browser app `application_id`, `httpUrl`, `mqttUrl`, or `developer_k
 `Initialize()` with no config does this (from the SDK source):
 
 1. **In a browser**, it looks for `/_cfg` on the page's own origin (and on parent path segments, for path hosting). A valid answer is JSON with `port`, `runtimeID`, and optionally `hostingMode` and `pathHosted`.
-2. **If no `/_cfg` answers** (local `npm run dev`, or Node with no `window`), it falls back to port **61888** on the page's hostname (`localhost` in Node). That is the **MACHHUB Designer extension** runtime proxy in VS Code, which handles credentials for you.
+2. **If no `/_cfg` answers** (local `npm run dev`, or Node with no `window`), it falls back to port **61888** on the page's hostname (`localhost` in Node). **MACHHUB Workbench** (a desktop app, see `machhub-workbench`) or the **MACHHUB Designer extension** in VS Code answers there and handles credentials for you. Only one of them can use the port. Below, "the Designer" means either.
 3. The application ID comes from the runtime ID, and HTTP calls go to `<host>/machhub/...`. MQTT goes to `ws(s)://<host>/mqtt`.
 
 Where `/_cfg` comes from:
 
 | Where the app runs | Who serves `/_cfg` and `/machhub` |
 |---|---|
-| `npm run dev` on your machine | Nobody, so the SDK falls back to the Designer on `localhost:61888`. Keep the Designer connected to a runtime |
+| `npm run dev` on your machine | Nobody, so the SDK falls back to Workbench or the Designer on `localhost:61888`. Keep one of them connected |
 | Uploaded to MACHHUB as an **SPA** | MACHHUB's generated `server.js`, which replaces any `server.js` you upload |
 | Uploaded to MACHHUB as **SSR** | MACHHUB's proxy wrapper in front of your node server |
 
@@ -70,7 +70,7 @@ export async function getSDK(): Promise<SDK> {
   ready ??= sdk.Initialize();
   if (!(await ready)) {
     ready = null; // allow a retry
-    throw new Error('MACHHUB SDK failed to initialize. Is the Designer extension connected?');
+    throw new Error('MACHHUB SDK failed to initialize. Is MACHHUB Workbench or the Designer extension connected?');
   }
   return sdk;
 }
@@ -131,7 +131,7 @@ For Python, see `machhub-sdk-python`.
 
 | Symptom | Cause |
 |---|---|
-| `Initialize()` returns `false` in dev | The Designer extension isn't connected to a runtime, so nothing is on `localhost:61888` |
+| `Initialize()` returns `false` in dev | Neither MACHHUB Workbench nor the Designer extension is connected, so nothing is on `localhost:61888` |
 | Works in dev, fails after upload | The app shipped its own server, hardcoded URLs, or was uploaded as the wrong Application Type. Upload the static build as **SPA** |
 | Works on port hosting, 404s on path hosting | Assets or routes assume `/`. Build with relative assets and set the router base (see the framework skill) |
 | `SDK is not initialized` | Something used the SDK before `Initialize()` resolved. Gate rendering on the init promise |

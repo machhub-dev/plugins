@@ -19,7 +19,7 @@ Every call runs as the signed-in person, so a tool can do only what both the adm
 
 ## 1. Declare the tools
 
-`machhub.app.json` goes at the **root of the uploaded build**. The Designer adds the project's copy when the build has none; a zip sent through the MCP must contain it.
+`machhub.app.json` goes at the **root of the uploaded build**. The Designer adds the project's copy when the build has none; a zip sent through the MCP, and a build deployed with MACHHUB Workbench, must contain it.
 
 ```json
 {

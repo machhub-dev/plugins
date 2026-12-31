@@ -3,7 +3,7 @@ name: machhub-workspace-settings
 description: Read what is different per workspace in a MACHHUB app (a line name, a shift start, a default area) from `workspace.settings`, instead of building it into the code. Use when an app needs a value that differs between sites or stages, when it must know which workspace or stage it runs in, when the project has a `workspace.js`, or when `workspace is not defined` appears. For apps deployed with MACHHUB Workbench, in any Vite framework, spa or ssr.
 license: MPL-2.0
 metadata:
-  related_skills: "machhub-sdk-initialization, machhub-ssr-app, machhub-sveltekit-svelte, machhub-nextjs-react, machhub-nuxt-vue"
+  related_skills: "machhub-workbench, machhub-sdk-initialization, machhub-ssr-app, machhub-sveltekit-svelte, machhub-nextjs-react, machhub-nuxt-vue"
 ---
 
 # Settings per workspace
@@ -18,7 +18,7 @@ workspace.stage              // "development" | "staging" | "live", or "preview"
 workspace.version            // the deployed version of the app, "" when it has none
 ```
 
-**MACHHUB Workbench** writes `workspace.js` in the project and fills in the values of each workspace when it deploys. A build that is deployed in another way (the Designer extension, the MACHHUB UI, MCP) keeps the usual values and `stage: "preview"`. MACHHUB itself has no such setting.
+**MACHHUB Workbench** (`machhub-workbench`) writes `workspace.js` in the project and fills in the values of each workspace when it deploys. A build that is deployed in another way (the Designer extension, the MACHHUB UI, MCP) keeps the usual values and `stage: "preview"`. MACHHUB itself has no such setting.
 
 ## Rules
 

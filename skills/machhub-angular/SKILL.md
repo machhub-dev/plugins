@@ -20,7 +20,7 @@ A MACHHUB Angular app is **a static SPA that runs in the browser**. MACHHUB host
 
 Anything that seems to need a server (secrets, schedules, third-party APIs) becomes a **MACHHUB Process** (`machhub-sdk-processes`).
 
-Zero-config works everywhere. `ng serve` has no `/_cfg`, so the SDK uses the Designer extension on `localhost:61888`. Once deployed, MACHHUB serves `/_cfg`. See `machhub-sdk-initialization`.
+Zero-config works everywhere. `ng serve` has no `/_cfg`, so the SDK uses MACHHUB Workbench or the Designer extension, whichever is connected, on `localhost:61888`. Once deployed, MACHHUB serves `/_cfg`. See `machhub-sdk-initialization`.
 
 ---
 
@@ -62,7 +62,7 @@ export class MachhubSdk {
   /** Runs once before the app renders (see app.config.ts). */
   async init(): Promise<void> {
     if (!(await this.sdk.Initialize())) { // no arguments: zero-config
-      throw new Error('MACHHUB SDK failed to initialize. Is the Designer extension connected?');
+      throw new Error('MACHHUB SDK failed to initialize. Is MACHHUB Workbench or the Designer extension connected?');
     }
   }
 }
@@ -250,7 +250,7 @@ The SDK's `tag.unsubscribe` takes one topic string, and a topic has only one SDK
 ng build   # writes build/ with index.html at the top level
 ```
 
-Upload `build/` with the Designer extension and set **Application Type = SPA** on the Applications page. Don't add a `server.js`.
+Deploy with MACHHUB Workbench (`machhub-workbench`), or upload `build/` with the Designer extension. Set **Application Type = SPA** on the Applications page. Don't add a `server.js`.
 
 ---
 
